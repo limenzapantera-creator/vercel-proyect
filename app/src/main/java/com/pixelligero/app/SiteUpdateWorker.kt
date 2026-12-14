@@ -11,11 +11,14 @@ import java.net.URL
 class SiteUpdateWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
         return try {
+            var hasUpdate = false
             val updated = SiteUpdater.download(applicationContext) { percent, current, total ->
-                setProgressAsync(androidx.work.workDataOf(
+                if (percent < 0) hasUpdate = true
+                else setProgressAsync(androidx.work.workDataOf(
                     "percent" to percent,
                     "currentFile" to current,
-                    "totalFiles" to total
+                    "totalFiles" to total,
+                    "hasUpdate" to hasUpdate
                 ))
             }
             Result.success(androidx.work.workDataOf("updated" to updated))
@@ -57,6 +60,7 @@ private object SiteUpdater {
             stagingDirectory.deleteRecursively()
             return@synchronized false
         }
+        onProgress(-1, 0, 0)
         val files = manifest.getJSONArray("files")
         require(files.length() > 0 && files.length() <= 200) { "Manifiesto no válido" }
         val total = files.length()
