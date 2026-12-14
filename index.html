@@ -200,6 +200,31 @@ body.theme-classic .result-card p{color:#d3bd9c}
 body.theme-classic .result-card button{background:#8b6035;color:#fff4df;border-color:#b58a56}
 body.theme-classic footer{border-color:#303030;color:#aaa}
 @media(max-width:480px){.nav{gap:8px}.settings-trigger{padding:7px 9px}.links{gap:10px}}
+
+/* Calculadora Fax */
+.fax-trigger{display:block;margin:12px auto 0;padding:11px 20px;border:1px solid #d8d8d2;border-radius:9px;background:#f5f5f2;color:#222;font:inherit;font-weight:800;cursor:pointer}
+.fax-backdrop{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:14px;background:#0009}
+.fax-backdrop.open{display:flex}
+.fax-window{position:relative;width:min(430px,100%);max-height:94vh;overflow:auto;padding:20px;border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--fg,#191919);box-shadow:0 22px 75px #0005}
+.fax-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.fax-head h2{font-size:21px;margin:0;letter-spacing:-.5px}
+.fax-close{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:inherit;font-size:21px;cursor:pointer}
+.fax-display{width:100%;min-height:54px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:inherit;font:600 22px/1.4 ui-monospace,monospace;text-align:right;outline:none}
+.fax-result{min-height:26px;margin:8px 2px 12px;text-align:right;font-size:18px;font-weight:800;overflow-wrap:anywhere}
+.fax-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fax-key{min-height:47px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:inherit;font:700 17px system-ui;cursor:pointer}
+.fax-key:active{transform:scale(.97)}
+.fax-key.operator{background:var(--panel);border-color:#aaa}
+.fax-key.equal{background:#222;color:#fff;border-color:#222}
+.fax-key.wide{grid-column:span 2}
+.fax-process{margin-top:14px;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}
+.fax-process h3{font-size:14px;margin:0 0 8px}
+.fax-process ol{margin:0;padding-left:22px;font-size:13px;line-height:1.65;color:var(--muted)}
+.fax-process li{padding-left:3px;overflow-wrap:anywhere}
+.fax-hint{font-size:11px;color:var(--muted);margin:10px 2px 0}
+body.theme-dark .fax-key.equal{background:#e5e7eb;color:#17191c;border-color:#e5e7eb}
+body.theme-classic .fax-trigger{background:#211a13;color:#e8cfaa;border-color:#765638}
+body.theme-classic .fax-key.equal{background:#8b6035;color:#fff4df;border-color:#b58a56}
 </style></head><body><div class="welcome-screen" id="welcome-screen" role="status" aria-live="polite"><div class="welcome-card"><div class="welcome-label">PIXEL LIGERO</div><h2>Bienvenido</h2><p>Preparando el catálogo para ti...</p><div class="welcome-count" id="welcome-count">5</div></div></div><header><div class="wrap nav"><a class="brand" href="#"><b>PIXEL</b> LIGERO</a><nav class="links"><a href="#juegos">Juegos</a><a href="#herramientas">Herramientas</a></nav><button class="settings-trigger" id="settings-open" type="button">Ajustes</button></div></header>
 <div class="settings-backdrop" id="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
  <section class="settings-panel">
@@ -337,7 +362,7 @@ body.theme-classic footer{border-color:#303030;color:#aaa}
 <div class="empty" id="tool-empty" style="display:none">No hay herramientas con esa búsqueda.</div><p class="note">*Los tamaños son aproximados y pueden variar según la versión y el dispositivo.</p>
 </section>
 
-<section class="offline-section" id="juegos-offline"><h2>Juegos offline</h2><p>Dos clásicos para jugar directamente desde esta página, sin conexión.</p><button class="offline-open" id="offline-open">Abrir juegos</button></section>
+<section class="offline-section" id="juegos-offline"><h2>Juegos offline</h2><p>Dos clásicos para jugar directamente desde esta página, sin conexión.</p><button class="offline-open" id="offline-open">Abrir juegos</button><button class="fax-trigger" id="fax-open" type="button">Calculadora Fax</button></section>
 </main>
 <div class="offline-backdrop" id="offline-backdrop" role="dialog" aria-modal="true" aria-label="Juegos offline"><div class="offline-window"><button class="offline-close" id="offline-close" aria-label="Cerrar">×</button><div id="offline-menu"><h2 class="offline-title">Juegos offline</h2><p class="offline-sub">Elige un juego para comenzar</p><div class="offline-choices"><button class="offline-choice" data-offline-game="chess"><span>♟</span><strong>Ajedrez</strong></button><button class="offline-choice" data-offline-game="checkers"><span>●</span><strong>Damas</strong></button></div></div><div class="board-wrap" id="offline-board-wrap"><h2 class="offline-title" id="offline-game-title">Ajedrez</h2><p class="offline-sub" id="offline-turn">Turno de blancas</p><div class="board-status" id="offline-status">Selecciona una pieza y luego su destino.</div><div class="wood-board" id="offline-board"></div><div class="wood-controls"><button id="offline-reset">Reiniciar</button><button id="offline-menu-back">Elegir otro juego</button></div></div><div class="result-overlay" id="offline-result"><div class="result-card"><h2 id="offline-result-title">WIN</h2><p id="offline-result-message">Has ganado la partida.</p><button id="offline-result-replay">Jugar otra vez</button></div></div></div></div>
 <div class="details-backdrop" id="details-backdrop" role="dialog" aria-modal="true" aria-label="Detalles de la aplicación">
@@ -347,7 +372,24 @@ body.theme-classic footer{border-color:#303030;color:#aaa}
 <div class="details-weight" id="details-weight"></div>
 <a class="details-link" id="details-link" href="#" target="_blank" rel="noopener">Abrir en Google Play</a>
 </div></div>
-<footer><div class="wrap foot"><span><b>PIXEL LIGERO</b> / Juegos que sí corren.</span><span>Proyecto independiente / Información orientativa</span></div></footer><script>
+
+<div class="fax-backdrop" id="fax-backdrop" role="dialog" aria-modal="true" aria-labelledby="fax-title">
+ <section class="fax-window">
+  <div class="fax-head"><h2 id="fax-title">Calculadora Fax</h2><button class="fax-close" id="fax-close" type="button" aria-label="Cerrar">×</button></div>
+  <input class="fax-display" id="fax-display" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Expresión matemática" placeholder="Escribe una operación">
+  <div class="fax-result" id="fax-result" aria-live="polite">Resultado: —</div>
+  <div class="fax-keys" id="fax-keys">
+   <button class="fax-key operator" data-fax="clear">C</button><button class="fax-key operator" data-fax="back">⌫</button><button class="fax-key operator" data-fax="fraction">a/b</button><button class="fax-key operator" data-fax="^">xʸ</button>
+   <button class="fax-key" data-fax="7">7</button><button class="fax-key" data-fax="8">8</button><button class="fax-key" data-fax="9">9</button><button class="fax-key operator" data-fax="/">÷</button>
+   <button class="fax-key" data-fax="4">4</button><button class="fax-key" data-fax="5">5</button><button class="fax-key" data-fax="6">6</button><button class="fax-key operator" data-fax="*">×</button>
+   <button class="fax-key" data-fax="1">1</button><button class="fax-key" data-fax="2">2</button><button class="fax-key" data-fax="3">3</button><button class="fax-key operator" data-fax="-">−</button>
+   <button class="fax-key" data-fax="(">(</button><button class="fax-key" data-fax="0">0</button><button class="fax-key" data-fax=")">)</button><button class="fax-key operator" data-fax="+">+</button>
+   <button class="fax-key" data-fax="decimal">,</button><button class="fax-key" data-fax="half">½</button><button class="fax-key operator wide" data-fax="sign">±</button><button class="fax-key equal wide" data-fax="equals">=</button>
+  </div>
+  <div class="fax-process"><h3>Proceso de resolución</h3><ol id="fax-steps"><li>Escribe una operación y pulsa =.</li></ol></div>
+  <p class="fax-hint">Respeta la prioridad: paréntesis, potencias, multiplicación/división y suma/resta. También puedes escribir desde el teclado.</p>
+ </section>
+</div><footer><div class="wrap foot"><span><b>PIXEL LIGERO</b> / Juegos que sí corren.</span><span>Proyecto independiente / Información orientativa</span></div></footer><script>
 const welcomeScreen=document.getElementById('welcome-screen');
 const welcomeCount=document.getElementById('welcome-count');
 let welcomeRemaining=5;
@@ -486,4 +528,27 @@ document.querySelectorAll('#juegos .game,#herramientas .game').forEach(card=>{
  backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  choices.forEach(b=>b.addEventListener('click',()=>applyTheme(b.dataset.themeChoice)));
+})();
+/* Calculadora Fax: operaciones racionales y pasos */
+(()=>{
+ const back=document.getElementById('fax-backdrop'),display=document.getElementById('fax-display'),result=document.getElementById('fax-result'),steps=document.getElementById('fax-steps');
+ if(!back||!display)return;
+ const open=()=>{back.classList.add('open');display.focus()},close=()=>back.classList.remove('open');
+ document.getElementById('fax-open').addEventListener('click',open);
+ document.getElementById('fax-close').addEventListener('click',close);
+ back.addEventListener('click',e=>{if(e.target===back)close()});
+ const gcd=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){const t=a%b;a=b;b=t}return a||1n};
+ const rat=(n,d=1n)=>{if(d===0n)throw Error('No se puede dividir entre cero.');if(d<0n){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}};
+ const add=(a,b)=>rat(a.n*b.d+b.n*a.d,a.d*b.d),sub=(a,b)=>rat(a.n*b.d-b.n*a.d,a.d*b.d),mul=(a,b)=>rat(a.n*b.n,a.d*b.d),div=(a,b)=>{if(!b.n)throw Error('No se puede dividir entre cero.');return rat(a.n*b.d,a.d*b.n)};
+ const pow=(a,b)=>{if(b.d!==1n)throw Error('El exponente debe ser un número entero.');const e=Number(b.n);if(!Number.isSafeInteger(e)||Math.abs(e)>100)throw Error('Usa exponentes enteros entre −100 y 100.');if(e<0&&a.n===0n)throw Error('Cero no puede elevarse a un exponente negativo.');return e<0?rat(a.d**BigInt(-e),a.n**BigInt(-e)):rat(a.n**BigInt(e),a.d**BigInt(e))};
+ const fmt=x=>{if(x.d===1n)return String(x.n);const sign=x.n<0n?'-':'';return sign+(x.n<0n?-x.n:x.n)+'/'+x.d};
+ const decimal=x=>{const v=Number(x.n)/Number(x.d);return Number.isFinite(v)?(Math.abs(v)<1e12?String(Number(v.toFixed(10))):v.toExponential(5)):''};
+ function tokenize(src){const t=src.replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');const out=[];let i=0;while(i<t.length){if(/\s/.test(t[i])){i++;continue}const m=t.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)/);if(m){out.push({type:'num',value:m[0]});i+=m[0].length;continue}if('+-*/^()'.includes(t[i])){out.push({type:t[i],value:t[i]});i++;continue}throw Error('Carácter no válido: '+t[i])}return out}
+ function parse(src){const ts=tokenize(src);let p=0;const peek=()=>ts[p]?.type;const take=()=>ts[p++];const primary=()=>{if(peek()==='num'){const v=take().value;const [whole,frac='']=v.split('.');return{type:'num',value:frac?rat(BigInt((whole||'0')+frac),10n**BigInt(frac.length)):rat(BigInt(whole))}}if(peek()==='('){take();const x=expr();if(peek()!==')')throw Error('Falta cerrar un paréntesis.');take();return x}throw Error('Revisa la expresión: falta un número.');};const unary=()=>{if(peek()==='+'){take();return unary()}if(peek()==='-'){take();return{type:'unary',op:'-',child:unary()}}return primary()};const power=()=>{let x=unary();if(peek()==='^'){take();x={type:'bin',op:'^',left:x,right:power()}}return x};const term=()=>{let x=power();while(peek()==='*'||peek()==='/'){const op=take().type;x={type:'bin',op,left:x,right:power()}}return x};const expr=()=>{let x=term();while(peek()==='+'||peek()==='-'){const op=take().type;x={type:'bin',op,left:x,right:term()}}return x};if(!ts.length)throw Error('Escribe una operación primero.');const tree=expr();if(p!==ts.length)throw Error('Hay un símbolo o paréntesis fuera de lugar.');return tree}
+ function solve(node,lines){if(node.type==='num')return node.value;if(node.type==='unary'){const v=solve(node.child,lines),r=rat(-v.n,v.d);lines.push('Se aplica el signo negativo: −('+fmt(v)+') = '+fmt(r));return r}const a=solve(node.left,lines),b=solve(node.right,lines);let r;if(node.op==='+')r=add(a,b);if(node.op==='-')r=sub(a,b);if(node.op==='*')r=mul(a,b);if(node.op==='/')r=div(a,b);if(node.op==='^')r=pow(a,b);const sym={'+':'+','-':'−','*':'×','/':'÷','^':'^'}[node.op];lines.push(fmt(a)+' '+sym+' '+fmt(b)+' = '+fmt(r));return r}
+ function calculate(){try{const lines=[];const value=solve(parse(display.value),lines);result.textContent='Resultado: '+fmt(value)+(value.d!==1n?'  (≈ '+decimal(value)+')':'');steps.innerHTML='';lines.forEach((line,i)=>{const li=document.createElement('li');li.textContent=line;steps.appendChild(li)});const final=document.createElement('li');final.style.fontWeight='800';final.textContent='Resultado final: '+fmt(value);steps.appendChild(final)}catch(e){result.textContent='Error: '+e.message;steps.innerHTML='<li>Corrige la operación y vuelve a pulsar =.</li>'}}
+ function insert(value){const a=display.selectionStart??display.value.length,b=display.selectionEnd??display.value.length;display.setRangeText(value,a,b,'end');display.focus()}
+ document.getElementById('fax-keys').addEventListener('click',e=>{const b=e.target.closest('button[data-fax]');if(!b)return;const k=b.dataset.fax;if(k==='clear'){display.value='';result.textContent='Resultado: —';steps.innerHTML='<li>Escribe una operación y pulsa =.</li>';display.focus();return}if(k==='back'){const a=display.selectionStart??0,z=display.selectionEnd??0;if(a===z&&a>0)display.setSelectionRange(a-1,z);display.setRangeText('',display.selectionStart,display.selectionEnd,'end');display.focus();return}if(k==='equals'){calculate();return}if(k==='fraction'){insert('()/()');const pos=display.selectionStart;display.setSelectionRange(pos-5,pos-5);return}if(k==='half'){insert('1/2');return}if(k==='decimal'){insert('.');return}if(k==='sign'){const a=display.selectionStart??display.value.length;insert('-');return}insert(k)});
+ display.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='='){e.preventDefault();calculate()}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 })();</script></body></html>
