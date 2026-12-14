@@ -562,6 +562,8 @@ detailsBackdrop.addEventListener('click',e=>{if(e.target===detailsBackdrop)detai
 document.addEventListener('keydown',e=>{if(e.key==='Escape')detailClose()});
 document.querySelectorAll('#juegos .game,#herramientas .game').forEach(card=>{
  card.addEventListener('click',e=>{
+  // Los enlaces internos de la tarjeta deben conservar su navegación normal.
+  if(e.target.closest('a')) return;
   e.preventDefault();
   const image=card.querySelector('.cover img');
   const title=card.querySelector('h3')?.textContent||'Aplicación';
