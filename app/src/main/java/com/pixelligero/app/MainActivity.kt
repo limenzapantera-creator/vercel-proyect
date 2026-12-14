@@ -81,8 +81,10 @@ class MainActivity : ComponentActivity() {
             setOnClickListener { checkForUpdates() }
         }
         val density = resources.displayMetrics.density
+        val statusBarResource = resources.getIdentifier("status_bar_height", "dimen", "android")
+        val statusBarHeight = if (statusBarResource > 0) resources.getDimensionPixelSize(statusBarResource) else (24 * density).toInt()
         val updateButtonParams = FrameLayout.LayoutParams((48 * density).toInt(), (48 * density).toInt(), Gravity.TOP or Gravity.END).apply {
-            setMargins(0, (8 * density).toInt(), (14 * density).toInt(), 0)
+            setMargins(0, statusBarHeight + (8 * density).toInt(), (14 * density).toInt(), 0)
         }
         root.addView(updateButton, updateButtonParams)
         setContentView(root)
