@@ -11,14 +11,14 @@ import java.net.URL
 class SiteUpdateWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
         return try {
-            SiteUpdater.download(applicationContext) { percent, current, total ->
+            val updated = SiteUpdater.download(applicationContext) { percent, current, total ->
                 setProgressAsync(androidx.work.workDataOf(
                     "percent" to percent,
                     "currentFile" to current,
                     "totalFiles" to total
                 ))
             }
-            Result.success()
+            Result.success(androidx.work.workDataOf("updated" to updated))
         } catch (_: Exception) {
             Result.failure()
         }
@@ -30,7 +30,7 @@ private object SiteUpdater {
     private const val MANIFEST_URL = "$SITE_BASE_URL/offline/manifest.json"
     private val lock = Any()
 
-    fun download(context: Context, onProgress: (Int, Int, Int) -> Unit) = synchronized(lock) {
+    fun download(context: Context, onProgress: (Int, Int, Int) -> Unit): Boolean = synchronized(lock) {
         val siteDirectory = File(context.filesDir, "pixel-site")
         val stagingDirectory = File(context.filesDir, "pixel-site-next")
         val backupDirectory = File(context.filesDir, "pixel-site-backup")
@@ -49,7 +49,15 @@ private object SiteUpdater {
             manifestConnection.disconnect()
         }
 
-        val files = JSONObject(manifestText).getJSONArray("files")
+        val manifest = JSONObject(manifestText)
+        val remoteVersion = manifest.optString("version", "")
+        val preferences = context.getSharedPreferences("pixel-site-update", Context.MODE_PRIVATE)
+        val installedVersion = preferences.getString("version", null)
+        if (installedVersion != null && installedVersion == remoteVersion && File(siteDirectory, "index.html").isFile) {
+            stagingDirectory.deleteRecursively()
+            return@synchronized false
+        }
+        val files = manifest.getJSONArray("files")
         require(files.length() > 0 && files.length() <= 200) { "Manifiesto no válido" }
         val total = files.length()
         val rewrittenImages = linkedMapOf<String, String>()
@@ -118,7 +126,9 @@ private object SiteUpdater {
             throw IllegalStateException("No se pudo activar la nueva copia")
         }
         backupDirectory.deleteRecursively()
+        preferences.edit().putString("version", remoteVersion).apply()
         onProgress(100, total, total)
+        true
     }
 
     private fun extensionForMime(contentType: String?): String {
