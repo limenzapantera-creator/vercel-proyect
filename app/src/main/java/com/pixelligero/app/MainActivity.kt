@@ -160,7 +160,12 @@ class MainActivity : ComponentActivity() {
                 val info = infos?.firstOrNull() ?: return@observe
                 when (info.state) {
                     WorkInfo.State.RUNNING -> {
-                        if (manualCheck || !File(siteDirectory, "index.html").isFile) loadingPanel.visibility = View.VISIBLE
+                        val updateFound = info.progress.getBoolean("hasUpdate", false)
+                        if (manualCheck && updateFound) {
+                            updateDialog?.dismiss()
+                            updateDialog = null
+                        }
+                        if ((manualCheck && updateFound) || !File(siteDirectory, "index.html").isFile) loadingPanel.visibility = View.VISIBLE
                         val percent = info.progress.getInt("percent", 0)
                         progressBar.progress = percent
                         progressTitle.text = "Descargando Pixel Ligero"
