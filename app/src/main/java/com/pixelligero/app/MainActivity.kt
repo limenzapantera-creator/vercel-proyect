@@ -2,14 +2,15 @@ package com.pixelligero.app
 
 import androidx.activity.ComponentActivity
 import android.os.Bundle
+import android.os.Handler
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Button
 import android.graphics.Color
+import android.widget.Toast
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
@@ -30,8 +31,11 @@ class MainActivity : ComponentActivity() {
     private lateinit var progressTitle: TextView
     private lateinit var progressDetail: TextView
     private lateinit var retryText: TextView
-    private var manualCheck = false
-    private var updateDialog: android.app.Dialog? = null
+    private lateinit var updateStatusPanel: LinearLayout
+    private lateinit var updateStatusText: TextView
+    private lateinit var updateStatusBar: ProgressBar
+    private val statusHandler = Handler()
+    private var successRunnable: Runnable? = null
     private val siteDirectory by lazy { File(filesDir, "pixel-site") }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,21 +67,11 @@ class MainActivity : ComponentActivity() {
         root.addView(webView, FrameLayout.LayoutParams(-1, -1))
         loadingPanel = buildLoadingPanel()
         root.addView(loadingPanel, FrameLayout.LayoutParams(-1, -1))
-        val updateButton = TextView(this).apply {
-            text = "↻"
-            textSize = 28f
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            setBackgroundColor(Color.rgb(35, 35, 35))
-            elevation = 10f
-            setPadding(0, 0, 0, 3)
-            contentDescription = "Buscar actualizaciones"
-            setOnClickListener { checkForUpdates() }
+        updateStatusPanel = buildUpdateStatusPanel()
+        val statusParams = FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply {
+            setMargins(18, 0, 18, 22)
         }
-        val updateButtonParams = FrameLayout.LayoutParams(54, 54, Gravity.BOTTOM or Gravity.END).apply {
-            setMargins(0, 0, 18, 18)
-        }
-        root.addView(updateButton, updateButtonParams)
+        root.addView(updateStatusPanel, statusParams)
         setContentView(root)
 
         showSavedSiteOrMessage()
@@ -141,6 +135,33 @@ class MainActivity : ComponentActivity() {
         return panel
     }
 
+    private fun buildUpdateStatusPanel(): LinearLayout {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(18, 14, 18, 14)
+            setBackgroundColor(Color.rgb(25, 25, 25))
+            elevation = 12f
+            visibility = View.GONE
+        }
+        updateStatusText = TextView(this).apply {
+            text = "Descargando actualización..."
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        updateStatusBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = 0
+            progressTintList = android.content.res.ColorStateList.valueOf(Color.rgb(240, 68, 68))
+            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Color.rgb(70, 70, 70))
+        }
+        panel.addView(updateStatusText)
+        panel.addView(updateStatusBar, LinearLayout.LayoutParams(-1, 10).apply {
+            topMargin = 9
+        })
+        return panel
+    }
+
     private fun showSavedSiteOrMessage() {
         if (File(siteDirectory, "index.html").isFile) {
             webView.loadUrl("https://appassets.androidplatform.net/site/index.html")
@@ -154,99 +175,74 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun observeDownloads() {
-        WorkManager.getInstance(applicationContext)
-            .getWorkInfosForUniqueWorkLiveData(IMMEDIATE_UPDATE_WORK)
-            .observe(this) { infos ->
-                val info = infos?.firstOrNull() ?: return@observe
-                when (info.state) {
-                    WorkInfo.State.RUNNING -> {
-                        val updateFound = info.progress.getBoolean("hasUpdate", false)
-                        if (manualCheck && updateFound) {
-                            updateDialog?.dismiss()
-                            updateDialog = null
-                        }
-                        if ((manualCheck && updateFound) || !File(siteDirectory, "index.html").isFile) loadingPanel.visibility = View.VISIBLE
-                        val percent = info.progress.getInt("percent", 0)
-                        progressBar.progress = percent
-                        progressTitle.text = "Descargando Pixel Ligero"
-                        val current = info.progress.getInt("currentFile", 0)
-                        val total = info.progress.getInt("totalFiles", 0)
-                        progressDetail.text = if (total > 0) "Archivo $current de $total · $percent%" else "Preparando archivos..."
-                        retryText.visibility = View.GONE
-                    }
-                    WorkInfo.State.SUCCEEDED -> {
-                        val updated = info.outputData.getBoolean("updated", true)
-                        if (File(siteDirectory, "index.html").isFile) {
-                            if (updated) webView.loadUrl("https://appassets.androidplatform.net/site/index.html")
-                            loadingPanel.visibility = View.GONE
-                        }
-                        if (manualCheck) {
-                            manualCheck = false
-                            updateDialog?.dismiss()
-                            updateDialog = null
-                        }
-                    }
-                    WorkInfo.State.FAILED -> {
-                        if (!File(siteDirectory, "index.html").isFile) {
-                            progressTitle.text = "No se pudo conectar"
-                            progressDetail.text = "La descarga no se completó."
-                            retryText.visibility = View.VISIBLE
-                        }
-                        if (manualCheck) {
-                            manualCheck = false
-                            updateDialog?.dismiss()
-                            updateDialog = null
-                            android.widget.Toast.makeText(this@MainActivity, "No se pudo comprobar la actualización.", android.widget.Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    else -> Unit
-                }
-            }
+        val workManager = WorkManager.getInstance(applicationContext)
+        workManager.getWorkInfosForUniqueWorkLiveData(IMMEDIATE_UPDATE_WORK).observe(this) { infos ->
+            handleWorkInfo(infos?.firstOrNull())
+        }
+        workManager.getWorkInfosByTagLiveData(SCHEDULED_UPDATE_TAG).observe(this) { infos ->
+            infos?.firstOrNull { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.FAILED || it.state == WorkInfo.State.SUCCEEDED }
+                ?.let { handleWorkInfo(it) }
+        }
     }
 
-    private fun checkForUpdates() {
-        if (manualCheck) return
-        manualCheck = true
-        webView.evaluateJavascript("(function(){return localStorage.getItem('pixel-ligero-theme')||'light'})()") { rawTheme ->
-            val theme = rawTheme?.trim('"') ?: "light"
-            val bg = when (theme) {
-                "dark" -> Color.rgb(27, 29, 32)
-                "classic" -> Color.rgb(21, 21, 21)
-                else -> Color.rgb(245, 245, 242)
+    private fun handleWorkInfo(info: WorkInfo?) {
+        info ?: return
+        val updateFound = info.progress.getBoolean("hasUpdate", false)
+        when (info.state) {
+            WorkInfo.State.RUNNING -> {
+                if (updateFound) {
+                    successRunnable?.let { statusHandler.removeCallbacks(it) }
+                    updateStatusPanel.visibility = View.VISIBLE
+                    updateStatusBar.progress = info.progress.getInt("percent", 0)
+                    val percent = updateStatusBar.progress
+                    updateStatusText.text = "Descargando actualización · $percent%"
+                }
+                if (!File(siteDirectory, "index.html").isFile) {
+                    loadingPanel.visibility = View.VISIBLE
+                    val percent = info.progress.getInt("percent", 0)
+                    progressBar.progress = percent
+                    progressTitle.text = "Descargando Pixel Ligero"
+                    val current = info.progress.getInt("currentFile", 0)
+                    val total = info.progress.getInt("totalFiles", 0)
+                    progressDetail.text = if (total > 0) "Archivo $current de $total · $percent%" else "Preparando archivos..."
+                    retryText.visibility = View.GONE
+                }
             }
-            val fg = if (theme == "light") Color.rgb(25, 25, 25) else Color.WHITE
-            val accent = if (theme == "classic") Color.rgb(240, 68, 68) else if (theme == "dark") Color.LTGRAY else Color.DKGRAY
-            val content = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding(42, 34, 42, 30)
-                setBackgroundColor(bg)
+            WorkInfo.State.SUCCEEDED -> {
+                val updated = info.outputData.getBoolean("updated", false)
+                if (File(siteDirectory, "index.html").isFile) {
+                    if (updated) webView.loadUrl("https://appassets.androidplatform.net/site/index.html")
+                    loadingPanel.visibility = View.GONE
+                }
+                if (updated) showUpdateSuccess()
+                else if (updateFound) updateStatusPanel.visibility = View.GONE
             }
-            val title = TextView(this).apply {
-                text = "Pixel Ligero"
-                textSize = 20f
-                setTextColor(accent)
-                gravity = Gravity.CENTER
+            WorkInfo.State.FAILED, WorkInfo.State.CANCELLED -> {
+                if (!File(siteDirectory, "index.html").isFile) {
+                    loadingPanel.visibility = View.VISIBLE
+                    progressTitle.text = "No se pudo conectar"
+                    progressDetail.text = "La descarga no se completó."
+                    retryText.visibility = View.VISIBLE
+                }
+                if (updateFound) {
+                    updateStatusPanel.visibility = View.GONE
+                    Toast.makeText(this, "Error: la descarga de la actualización se interrumpió.", Toast.LENGTH_LONG).show()
+                }
             }
-            val detail = TextView(this).apply {
-                text = "Buscando actualizaciones..."
-                textSize = 14f
-                setTextColor(fg)
-                gravity = Gravity.CENTER
-                setPadding(0, 14, 0, 0)
-            }
-            content.addView(title)
-            content.addView(detail)
-            updateDialog = android.app.AlertDialog.Builder(this)
-                .setView(content)
-                .setCancelable(false)
-                .create().also { it.show() }
-            val work = OneTimeWorkRequestBuilder<SiteUpdateWorker>()
-                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-                .build()
-            WorkManager.getInstance(applicationContext)
-                .enqueueUniqueWork(IMMEDIATE_UPDATE_WORK, ExistingWorkPolicy.REPLACE, work)
+            else -> Unit
         }
+    }
+
+    private fun showUpdateSuccess() {
+        successRunnable?.let { statusHandler.removeCallbacks(it) }
+        updateStatusPanel.visibility = View.VISIBLE
+        updateStatusText.text = "Éxito"
+        updateStatusBar.progress = 100
+        successRunnable = Runnable {
+            updateStatusPanel.visibility = View.GONE
+            successRunnable = null
+        }
+        statusHandler.postDelayed(successRunnable!!, 3000)
     }
 
     private fun scheduleSiteUpdates() {
@@ -264,6 +260,11 @@ class MainActivity : ComponentActivity() {
                 .build()
             workManager.enqueueUniqueWork("$SCHEDULED_UPDATE_PREFIX-$minute", ExistingWorkPolicy.REPLACE, request)
         }
+    }
+
+    override fun onDestroy() {
+        successRunnable?.let { statusHandler.removeCallbacks(it) }
+        super.onDestroy()
     }
 
     companion object {
