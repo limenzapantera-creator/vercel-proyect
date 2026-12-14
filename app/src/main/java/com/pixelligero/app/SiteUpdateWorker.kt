@@ -83,10 +83,12 @@ private object SiteUpdater {
                         target.outputStream().buffered().use { output ->
                             val buffer = ByteArray(8192)
                             var count: Int
+                            var fileBytes = 0L
                             while (input.read(buffer).also { count = it } != -1) {
                                 output.write(buffer, 0, count)
+                                fileBytes += count
                                 val fileFraction = if (connection.contentLengthLong > 0)
-                                    count.toDouble() / connection.contentLengthLong.toDouble() else 0.0
+                                    (fileBytes.toDouble() / connection.contentLengthLong.toDouble()).coerceIn(0.0, 1.0) else 0.0
                                 val percent = (((i + fileFraction) / total) * 100).toInt().coerceIn(0, 99)
                                 onProgress(percent, i + 1, total)
                             }
