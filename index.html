@@ -225,6 +225,25 @@ body.theme-classic footer{border-color:#303030;color:#aaa}
 body.theme-dark .fax-key.equal{background:#e5e7eb;color:#17191c;border-color:#e5e7eb}
 body.theme-classic .fax-trigger{background:#211a13;color:#e8cfaa;border-color:#765638}
 body.theme-classic .fax-key.equal{background:#8b6035;color:#fff4df;border-color:#b58a56}
+
+/* Rediseño tipo calculadora científica y desarrollo en papel */
+.fax-window{width:min(520px,100%);padding:18px;background:#050505;color:#f4f4f4;border:1px solid #292929;border-radius:24px;box-shadow:0 24px 90px #000d}
+.fax-head h2{color:#f4f4f4;font-size:20px}
+.fax-close{background:#080808;border:1px solid #343434;color:#eee;border-radius:50%}
+.fax-display{min-height:76px;margin:4px 0 0;background:#050505;color:#fff;border:0;border-bottom:1px solid #282828;border-radius:0;font:400 30px/1.35 system-ui;text-align:right}
+.fax-result{min-height:32px;color:#f1f1f1;font-size:20px;font-weight:600}
+.fax-keys{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.fax-key{min-height:61px;border-radius:32px;background:#050505;color:#f4f4f4;border:1px solid #303030;font-size:22px;font-weight:500}
+.fax-key.operator{background:#050505;color:#f5f5f5;border-color:#303030}
+.fax-key.equal{background:#f1f1f1;color:#111;border-color:#f1f1f1}
+.fax-key.wide{grid-column:span 2}
+.fax-process{margin-top:17px;padding:0;border:0;background:transparent}
+.fax-process h3{color:#ddd;font-size:13px;font-weight:600;margin:0 0 9px}
+.fax-process ol{position:relative;min-height:130px;margin:0;padding:12px 14px 12px 42px;list-style:decimal;background-color:#fffdf2;background-image:linear-gradient(90deg,transparent 0,transparent 29px,#e9a3a3 30px,#e9a3a3 31px,transparent 32px),repeating-linear-gradient(to bottom,transparent 0,transparent 29px,#cbdcf2 30px,#cbdcf2 31px);border-radius:3px;box-shadow:0 3px 10px #0008;color:#183c73;font:17px/30px "Comic Sans MS","Segoe Print",cursive}
+.fax-process li{padding-left:3px;min-height:30px;overflow-wrap:anywhere}
+.fax-process li::marker{color:#bd5555;font-size:13px}
+.fax-hint{color:#999;font-size:11px}
+@media(max-width:390px){.fax-window{padding:14px}.fax-key{min-height:54px;font-size:20px}.fax-process ol{font-size:15px}}
 </style></head><body><div class="welcome-screen" id="welcome-screen" role="status" aria-live="polite"><div class="welcome-card"><div class="welcome-label">PIXEL LIGERO</div><h2>Bienvenido</h2><p>Preparando el catálogo para ti...</p><div class="welcome-count" id="welcome-count">5</div></div></div><header><div class="wrap nav"><a class="brand" href="#"><b>PIXEL</b> LIGERO</a><nav class="links"><a href="#juegos">Juegos</a><a href="#herramientas">Herramientas</a></nav><button class="settings-trigger" id="settings-open" type="button">Ajustes</button></div></header>
 <div class="settings-backdrop" id="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
  <section class="settings-panel">
