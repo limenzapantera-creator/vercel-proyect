@@ -2,6 +2,9 @@ package com.pixelligero.app
 
 import androidx.activity.ComponentActivity
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
@@ -31,6 +34,9 @@ class MainActivity : ComponentActivity() {
     private lateinit var progressDetail: TextView
     private lateinit var retryText: TextView
     private var manualCheck = false
+    private var checkStartedAt = 0L
+    private var checkFinishPending = false
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var updateDialog: android.app.Dialog? = null
     private val siteDirectory by lazy { File(filesDir, "pixel-site") }
 
@@ -74,8 +80,9 @@ class MainActivity : ComponentActivity() {
             contentDescription = "Buscar actualizaciones"
             setOnClickListener { checkForUpdates() }
         }
-        val updateButtonParams = FrameLayout.LayoutParams(54, 54, Gravity.BOTTOM or Gravity.END).apply {
-            setMargins(0, 0, 18, 18)
+        val density = resources.displayMetrics.density
+        val updateButtonParams = FrameLayout.LayoutParams((48 * density).toInt(), (48 * density).toInt(), Gravity.TOP or Gravity.END).apply {
+            setMargins(0, (8 * density).toInt(), (14 * density).toInt(), 0)
         }
         root.addView(updateButton, updateButtonParams)
         setContentView(root)
@@ -180,11 +187,7 @@ class MainActivity : ComponentActivity() {
                             if (updated) webView.loadUrl("https://appassets.androidplatform.net/site/index.html")
                             loadingPanel.visibility = View.GONE
                         }
-                        if (manualCheck) {
-                            manualCheck = false
-                            updateDialog?.dismiss()
-                            updateDialog = null
-                        }
+                        if (manualCheck) finishManualCheck { }
                     }
                     WorkInfo.State.FAILED -> {
                         if (!File(siteDirectory, "index.html").isFile) {
@@ -192,10 +195,7 @@ class MainActivity : ComponentActivity() {
                             progressDetail.text = "La descarga no se completó."
                             retryText.visibility = View.VISIBLE
                         }
-                        if (manualCheck) {
-                            manualCheck = false
-                            updateDialog?.dismiss()
-                            updateDialog = null
+                        if (manualCheck) finishManualCheck {
                             android.widget.Toast.makeText(this@MainActivity, "No se pudo comprobar la actualización.", android.widget.Toast.LENGTH_SHORT).show()
                         }
                     }
@@ -204,9 +204,25 @@ class MainActivity : ComponentActivity() {
             }
     }
 
+    private fun finishManualCheck(afterFinish: () -> Unit) {
+        if (!manualCheck || checkFinishPending) return
+        checkFinishPending = true
+        val elapsed = SystemClock.elapsedRealtime() - checkStartedAt
+        val remaining = (5000L - elapsed).coerceAtLeast(0L)
+        mainHandler.postDelayed({
+            manualCheck = false
+            checkFinishPending = false
+            updateDialog?.dismiss()
+            updateDialog = null
+            afterFinish()
+        }, remaining)
+    }
+
     private fun checkForUpdates() {
         if (manualCheck) return
         manualCheck = true
+        checkFinishPending = false
+        checkStartedAt = SystemClock.elapsedRealtime()
         webView.evaluateJavascript("(function(){return localStorage.getItem('pixel-ligero-theme')||'light'})()") { rawTheme ->
             val theme = rawTheme?.trim('"') ?: "light"
             val bg = when (theme) {
