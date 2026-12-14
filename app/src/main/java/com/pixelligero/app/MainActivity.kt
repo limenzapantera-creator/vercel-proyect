@@ -1,23 +1,20 @@
 package com.pixelligero.app
 
+import android.app.Activity
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import android.webkit.WebViewClient
-import androidx.appcompat.app.AppCompatActivity
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
-import androidx.webkit.internal.AssetHelper
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : Activity() {
     private lateinit var webView: WebView
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -39,7 +36,10 @@ class MainActivity : AppCompatActivity() {
         webView.settings.allowContentAccess = false
 
         val assetLoader = WebViewAssetLoader.Builder()
-            .addPathHandler("/site/", WebViewAssetLoader.InternalStoragePathHandler(this, siteDirectory))
+            .addPathHandler(
+                "/site/",
+                WebViewAssetLoader.InternalStoragePathHandler(this, siteDirectory)
+            )
             .build()
 
         webView.webViewClient = object : WebViewClientCompat() {
