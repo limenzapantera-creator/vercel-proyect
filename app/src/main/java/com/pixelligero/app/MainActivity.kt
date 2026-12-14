@@ -2,6 +2,7 @@ package com.pixelligero.app
 
 import androidx.activity.ComponentActivity
 import android.os.Bundle
+import android.content.Intent
 import android.os.Handler
 import android.view.Gravity
 import android.view.View
@@ -46,6 +47,7 @@ class MainActivity : ComponentActivity() {
             settings.domStorageEnabled = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
+            settings.setSupportMultipleWindows(false)
         }
 
         val assetLoader = WebViewAssetLoader.Builder()
@@ -57,9 +59,12 @@ class MainActivity : ComponentActivity() {
                 assetLoader.shouldInterceptRequest(request.url)
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                val uri = request.url
-                if (uri.host == "appassets.androidplatform.net") return false
-                return true
+                return handleNavigation(request.url.toString())
+            }
+
+            @Suppress("DEPRECATION")
+            override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
+                return handleNavigation(url)
             }
         }
 
@@ -77,6 +82,22 @@ class MainActivity : ComponentActivity() {
         showSavedSiteOrMessage()
         observeDownloads()
         scheduleSiteUpdates()
+    }
+
+    private fun handleNavigation(url: String): Boolean {
+        val uri = android.net.Uri.parse(url)
+        val scheme = uri.scheme?.lowercase()
+        if (scheme == "https" || scheme == "http") {
+            // Mantener los juegos y páginas web dentro de Pixel Ligero.
+            return false
+        }
+        if (scheme == "file" || scheme == "javascript" || scheme == "about") return false
+        return try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri))
+            true
+        } catch (_: Exception) {
+            true
+        }
     }
 
     private fun buildLoadingPanel(): LinearLayout {
