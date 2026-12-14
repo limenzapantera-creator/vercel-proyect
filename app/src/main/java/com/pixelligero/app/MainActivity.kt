@@ -59,7 +59,6 @@ class MainActivity : Activity() {
         setContentView(webView)
         showSavedSiteOrMessage()
         scheduleSiteUpdates()
-        observeImmediateUpdate()
     }
 
     private fun showSavedSiteOrMessage() {
@@ -109,18 +108,6 @@ class MainActivity : Activity() {
                 request
             )
         }
-    }
-
-    private fun observeImmediateUpdate() {
-        WorkManager.getInstance(applicationContext)
-            .getWorkInfosForUniqueWorkLiveData(IMMEDIATE_UPDATE_WORK)
-            .observe(this) { workInfos ->
-                if (workInfos.any { it.state == androidx.work.WorkInfo.State.SUCCEEDED } &&
-                    File(siteDirectory, "index.html").isFile
-                ) {
-                    webView.loadUrl("https://appassets.androidplatform.net/site/index.html")
-                }
-            }
     }
 
     companion object {
