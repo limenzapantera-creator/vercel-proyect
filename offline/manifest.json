@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.14-3",
+  "version": "2026.12.14-4",
   "description": "Pixel Ligero mobile website offline package",
   "files": [
     {
@@ -410,6 +410,21 @@
     {
       "path": "images/image-081.img",
       "url": "https://play-lh.googleusercontent.com/qLgeusnY6S6JC_qB7s1qz5rPzrzMIuiXDvQN2R9qZhuQb3xTw4adMD0-Ktk12LrLwFB_wn_ftNVvLDsixSBeGQ=w240-h480",
+      "required": false
+    },
+    {
+      "path": "images/image-082.img",
+      "url": "https://play-lh.googleusercontent.com/T9J8e9oxxPd600j_KPM4KK2GHfNpUpGBdTy8lHPXBXpOUfGusRuZXj0UMgFNrP8we6LVt9V-AibEgcLootE6VK4=w240-h480",
+      "required": false
+    },
+    {
+      "path": "images/image-083.img",
+      "url": "https://play-lh.googleusercontent.com/Nu6-AAFthe9Eb_6o_-tLMd6CNqQflpfJRZK1DyKuJuoO2aUR-A_men-iFKsPg68oodWviEzkoR9f6jzFalwVig=w240-h480",
+      "required": false
+    },
+    {
+      "path": "images/image-084.img",
+      "url": "https://play-lh.googleusercontent.com/ubWO7zLAqlwlULUxKYZuzkPjQFT9U2-MDwHlubO5Eee-Lx3LUzUzhTG_X17NltWEAw3ES66-VtectWveKsBS=w240-h480",
       "required": false
     }
   ]
