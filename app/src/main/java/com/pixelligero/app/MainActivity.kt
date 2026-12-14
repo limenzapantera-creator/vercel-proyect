@@ -8,6 +8,8 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Button
+import androidx.appcompat.app.AlertDialog
 import android.graphics.Color
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
@@ -29,6 +31,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var progressTitle: TextView
     private lateinit var progressDetail: TextView
     private lateinit var retryText: TextView
+    private var manualCheck = false
+    private var updateDialog: android.app.Dialog? = null
     private val siteDirectory by lazy { File(filesDir, "pixel-site") }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,6 +64,21 @@ class MainActivity : ComponentActivity() {
         root.addView(webView, FrameLayout.LayoutParams(-1, -1))
         loadingPanel = buildLoadingPanel()
         root.addView(loadingPanel, FrameLayout.LayoutParams(-1, -1))
+        val updateButton = TextView(this).apply {
+            text = "↻"
+            textSize = 28f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.rgb(35, 35, 35))
+            elevation = 10f
+            setPadding(0, 0, 0, 3)
+            contentDescription = "Buscar actualizaciones"
+            setOnClickListener { checkForUpdates() }
+        }
+        val updateButtonParams = FrameLayout.LayoutParams(54, 54, Gravity.BOTTOM or Gravity.END).apply {
+            setMargins(0, 0, 18, 18)
+        }
+        root.addView(updateButton, updateButtonParams)
         setContentView(root)
 
         showSavedSiteOrMessage()
@@ -142,7 +161,7 @@ class MainActivity : ComponentActivity() {
                 val info = infos?.firstOrNull() ?: return@observe
                 when (info.state) {
                     WorkInfo.State.RUNNING -> {
-                        if (!File(siteDirectory, "index.html").isFile) loadingPanel.visibility = View.VISIBLE
+                        if (manualCheck || !File(siteDirectory, "index.html").isFile) loadingPanel.visibility = View.VISIBLE
                         val percent = info.progress.getInt("percent", 0)
                         progressBar.progress = percent
                         progressTitle.text = "Descargando Pixel Ligero"
@@ -152,9 +171,15 @@ class MainActivity : ComponentActivity() {
                         retryText.visibility = View.GONE
                     }
                     WorkInfo.State.SUCCEEDED -> {
+                        val updated = info.outputData.getBoolean("updated", true)
                         if (File(siteDirectory, "index.html").isFile) {
-                            webView.loadUrl("https://appassets.androidplatform.net/site/index.html")
+                            if (updated) webView.loadUrl("https://appassets.androidplatform.net/site/index.html")
                             loadingPanel.visibility = View.GONE
+                        }
+                        if (manualCheck) {
+                            manualCheck = false
+                            updateDialog?.dismiss()
+                            updateDialog = null
                         }
                     }
                     WorkInfo.State.FAILED -> {
@@ -163,10 +188,61 @@ class MainActivity : ComponentActivity() {
                             progressDetail.text = "La descarga no se completó."
                             retryText.visibility = View.VISIBLE
                         }
+                        if (manualCheck) {
+                            manualCheck = false
+                            updateDialog?.dismiss()
+                            updateDialog = null
+                            android.widget.Toast.makeText(this@MainActivity, "No se pudo comprobar la actualización.", android.widget.Toast.LENGTH_SHORT).show()
+                        }
                     }
                     else -> Unit
                 }
             }
+    }
+
+    private fun checkForUpdates() {
+        if (manualCheck) return
+        manualCheck = true
+        webView.evaluateJavascript("(function(){return localStorage.getItem('pixel-ligero-theme')||'light'})()") { rawTheme ->
+            val theme = rawTheme?.trim('"') ?: "light"
+            val bg = when (theme) {
+                "dark" -> Color.rgb(27, 29, 32)
+                "classic" -> Color.rgb(21, 21, 21)
+                else -> Color.rgb(245, 245, 242)
+            }
+            val fg = if (theme == "light") Color.rgb(25, 25, 25) else Color.WHITE
+            val accent = if (theme == "classic") Color.rgb(240, 68, 68) else if (theme == "dark") Color.LTGRAY else Color.DKGRAY
+            val content = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(42, 34, 42, 30)
+                setBackgroundColor(bg)
+            }
+            val title = TextView(this).apply {
+                text = "Pixel Ligero"
+                textSize = 20f
+                setTextColor(accent)
+                gravity = Gravity.CENTER
+            }
+            val detail = TextView(this).apply {
+                text = "Buscando actualizaciones..."
+                textSize = 14f
+                setTextColor(fg)
+                gravity = Gravity.CENTER
+                setPadding(0, 14, 0, 0)
+            }
+            content.addView(title)
+            content.addView(detail)
+            updateDialog = android.app.AlertDialog.Builder(this)
+                .setView(content)
+                .setCancelable(false)
+                .create().also { it.show() }
+            val work = OneTimeWorkRequestBuilder<SiteUpdateWorker>()
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .build()
+            WorkManager.getInstance(applicationContext)
+                .enqueueUniqueWork(IMMEDIATE_UPDATE_WORK, ExistingWorkPolicy.REPLACE, work)
+        }
     }
 
     private fun scheduleSiteUpdates() {
