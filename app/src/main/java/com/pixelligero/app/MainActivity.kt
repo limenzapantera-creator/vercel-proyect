@@ -9,7 +9,6 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Button
-import androidx.appcompat.app.AlertDialog
 import android.graphics.Color
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
