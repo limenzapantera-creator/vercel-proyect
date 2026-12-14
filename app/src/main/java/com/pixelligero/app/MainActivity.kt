@@ -1,99 +1,180 @@
 package com.pixelligero.app
 
 import android.app.Activity
-import android.content.Intent
 import android.os.Bundle
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.TextView
+import android.graphics.Color
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.webkit.WebViewAssetLoader
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
 import androidx.webkit.WebViewClientCompat
 import java.io.File
 import java.util.concurrent.TimeUnit
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+    private lateinit var loadingPanel: LinearLayout
+    private lateinit var progressBar: ProgressBar
+    private lateinit var progressTitle: TextView
+    private lateinit var progressDetail: TextView
+    private lateinit var retryText: TextView
     private val siteDirectory by lazy { File(filesDir, "pixel-site") }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        webView = WebView(this)
-        webView.settings.javaScriptEnabled = true
-        webView.settings.domStorageEnabled = true
-        webView.settings.allowFileAccess = false
-        webView.settings.allowContentAccess = false
+        webView = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
+        }
 
         val assetLoader = WebViewAssetLoader.Builder()
-            .addPathHandler(
-                "/site/",
-                WebViewAssetLoader.InternalStoragePathHandler(this, siteDirectory)
-            )
+            .addPathHandler("/site/", WebViewAssetLoader.InternalStoragePathHandler(this, siteDirectory))
             .build()
 
         webView.webViewClient = object : WebViewClientCompat() {
-            override fun shouldInterceptRequest(
-                view: WebView,
-                request: WebResourceRequest
-            ) = assetLoader.shouldInterceptRequest(request.url)
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) =
+                assetLoader.shouldInterceptRequest(request.url)
 
-            override fun shouldOverrideUrlLoading(
-                view: WebView,
-                request: WebResourceRequest
-            ): Boolean {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url
                 if (uri.host == "appassets.androidplatform.net") return false
-                return try {
-                    startActivity(Intent(Intent.ACTION_VIEW, uri))
-                    true
-                } catch (_: Exception) {
-                    true
-                }
+                return true
             }
         }
 
-        setContentView(webView)
+        val root = FrameLayout(this)
+        root.addView(webView, FrameLayout.LayoutParams(-1, -1))
+        loadingPanel = buildLoadingPanel()
+        root.addView(loadingPanel, FrameLayout.LayoutParams(-1, -1))
+        setContentView(root)
+
         showSavedSiteOrMessage()
+        observeDownloads()
         scheduleSiteUpdates()
+    }
+
+    private fun buildLoadingPanel(): LinearLayout {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(30, 30, 30, 30)
+            setBackgroundColor(Color.rgb(9, 9, 9))
+        }
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(24, 28, 24, 28)
+            gravity = Gravity.CENTER_HORIZONTAL
+            setBackgroundColor(Color.rgb(21, 21, 21))
+        }
+        val title = TextView(this).apply {
+            text = "PIXEL LIGERO"
+            textSize = 25f
+            setTextColor(Color.rgb(240, 68, 68))
+            gravity = Gravity.CENTER
+        }
+        progressTitle = TextView(this).apply {
+            text = "Conectando a internet"
+            textSize = 18f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(0, 18, 0, 8)
+        }
+        progressDetail = TextView(this).apply {
+            text = "Preparando la descarga..."
+            textSize = 13f
+            setTextColor(Color.LTGRAY)
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, 18)
+        }
+        progressBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = 0
+            progressTintList = android.content.res.ColorStateList.valueOf(Color.rgb(240, 68, 68))
+            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Color.rgb(48, 48, 48))
+        }
+        retryText = TextView(this).apply {
+            text = "No se pudo descargar. Comprueba tu conexión y vuelve a abrir la app."
+            textSize = 13f
+            setTextColor(Color.rgb(255, 119, 119))
+            gravity = Gravity.CENTER
+            setPadding(0, 18, 0, 0)
+            visibility = View.GONE
+        }
+        card.addView(title)
+        card.addView(progressTitle)
+        card.addView(progressDetail)
+        card.addView(progressBar, LinearLayout.LayoutParams(-1, 12))
+        card.addView(retryText)
+        panel.addView(card, LinearLayout.LayoutParams(-1, -2))
+        return panel
     }
 
     private fun showSavedSiteOrMessage() {
         if (File(siteDirectory, "index.html").isFile) {
             webView.loadUrl("https://appassets.androidplatform.net/site/index.html")
+            loadingPanel.visibility = View.GONE
         } else {
-            webView.loadDataWithBaseURL(
-                null,
-                "<html><meta name='viewport' content='width=device-width, initial-scale=1'>" +
-                    "<body style='font-family:sans-serif;background:#090909;color:#eee;padding:24px'>" +
-                    "<h2>Pixel Ligero</h2><p>Conectate a internet para descargar la primera versión.</p></body></html>",
-                "text/html",
-                "UTF-8",
-                null
-            )
+            loadingPanel.visibility = View.VISIBLE
+            progressTitle.text = "Conectando a internet"
+            progressDetail.text = "Descargando Pixel Ligero por primera vez..."
+            progressBar.progress = 0
         }
+    }
+
+    private fun observeDownloads() {
+        WorkManager.getInstance(applicationContext)
+            .getWorkInfosForUniqueWorkLiveData(IMMEDIATE_UPDATE_WORK)
+            .observe(this) { infos ->
+                val info = infos?.firstOrNull() ?: return@observe
+                when (info.state) {
+                    WorkInfo.State.RUNNING -> {
+                        if (!File(siteDirectory, "index.html").isFile) loadingPanel.visibility = View.VISIBLE
+                        val percent = info.progress.getInt("percent", 0)
+                        progressBar.progress = percent
+                        progressTitle.text = "Descargando Pixel Ligero"
+                        val current = info.progress.getInt("currentFile", 0)
+                        val total = info.progress.getInt("totalFiles", 0)
+                        progressDetail.text = if (total > 0) "Archivo $current de $total · $percent%" else "Preparando archivos..."
+                        retryText.visibility = View.GONE
+                    }
+                    WorkInfo.State.SUCCEEDED -> {
+                        if (File(siteDirectory, "index.html").isFile) {
+                            webView.loadUrl("https://appassets.androidplatform.net/site/index.html")
+                            loadingPanel.visibility = View.GONE
+                        }
+                    }
+                    WorkInfo.State.FAILED -> {
+                        if (!File(siteDirectory, "index.html").isFile) {
+                            progressTitle.text = "No se pudo conectar"
+                            progressDetail.text = "La descarga no se completó."
+                            retryText.visibility = View.VISIBLE
+                        }
+                    }
+                    else -> Unit
+                }
+            }
     }
 
     private fun scheduleSiteUpdates() {
         val workManager = WorkManager.getInstance(applicationContext)
-        val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .build()
+        val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        val immediate = OneTimeWorkRequestBuilder<SiteUpdateWorker>().setConstraints(constraints).build()
+        workManager.enqueueUniqueWork(IMMEDIATE_UPDATE_WORK, ExistingWorkPolicy.REPLACE, immediate)
 
-        val immediate = OneTimeWorkRequestBuilder<SiteUpdateWorker>()
-            .setConstraints(constraints)
-            .build()
-
-        workManager.enqueueUniqueWork(
-            IMMEDIATE_UPDATE_WORK,
-            ExistingWorkPolicy.KEEP,
-            immediate
-        )
-
-        // Each app opening restarts the two-hour checking window.
         workManager.cancelAllWorkByTag(SCHEDULED_UPDATE_TAG)
         for (minute in 20..120 step 20) {
             val request = OneTimeWorkRequestBuilder<SiteUpdateWorker>()
@@ -101,12 +182,7 @@ class MainActivity : Activity() {
                 .setConstraints(constraints)
                 .addTag(SCHEDULED_UPDATE_TAG)
                 .build()
-
-            workManager.enqueueUniqueWork(
-                "$SCHEDULED_UPDATE_PREFIX-$minute",
-                ExistingWorkPolicy.REPLACE,
-                request
-            )
+            workManager.enqueueUniqueWork("$SCHEDULED_UPDATE_PREFIX-$minute", ExistingWorkPolicy.REPLACE, request)
         }
     }
 
