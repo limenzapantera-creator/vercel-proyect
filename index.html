@@ -44,6 +44,93 @@
 .result-card p{margin:0 0 20px;color:#d3bd9c;font-size:14px}
 .result-card button{padding:10px 18px;border:1px solid #b58a56;border-radius:8px;background:#8b6035;color:#fff4df;font:inherit;font-weight:800;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.wood-piece.arrive,.result-overlay.open{animation:none}}
+
+/* Rediseño minimalista tipo aplicación */
+:root{--bg:#f5f5f2;--panel:#fff;--panel2:#f0f0ed;--muted:#777;--line:#e6e6e1;--red:#252525;--red2:#111}
+html{scroll-padding-top:82px}
+body{background:var(--bg);color:#191919;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.01em}
+header{background:#f5f5f2ed;border-bottom:1px solid var(--line)}
+.nav{height:60px}
+.brand{font-size:18px;letter-spacing:-.8px}
+.brand b,h1 span,.eyebrow,.tag,.read{color:#555}
+.links{gap:18px;color:#666}
+.links a:hover{color:#111}
+.hero{padding:48px 0 34px;grid-template-columns:1fr;gap:18px;max-width:760px}
+.hero h1{font-size:clamp(36px,7vw,54px);letter-spacing:-2.6px;line-height:1.04}
+.hero p{font-size:15px;color:#666;max-width:560px}
+.hero aside{display:none}
+.eyebrow,.tag{letter-spacing:1.1px;color:#777}
+.pill,.offline-jump{border:1px solid #deded8;background:#fff;color:#222;border-radius:9px}
+.pill{padding:8px 13px}
+.offline-jump{margin:0 0 14px;padding:9px 13px}
+.head{margin:24px 0 14px}
+.head h2{font-size:23px;letter-spacing:-.7px}
+.tools{gap:8px;margin:15px 0}
+.search,.filter,.subfilter{background:#fff;border:1px solid #e3e3de;color:#555;border-radius:10px;padding:10px 13px}
+.search{color:#171717}
+.search:focus{border-color:#777}
+.filter.active,.filter:hover,.subfilter.active,.subfilter:hover{background:#222;color:#fff;border-color:#222}
+.grid{gap:12px}
+.game,.article,.feature{background:#fff;border:1px solid #e8e8e3;border-radius:14px;box-shadow:0 2px 8px #00000006}
+.game:hover,.article:hover{border-color:#c9c9c2;transform:translateY(-1px)}
+.game{transition:transform .18s ease,border-color .18s ease}
+.cover{background:#f0f0ed}
+.cover img{border-radius:14px;box-shadow:none}
+.body{padding:14px}
+.game h3{font-size:16px;letter-spacing:-.35px}
+.game p,.article p{color:#707070}
+.stats span{background:#f7f7f4;border-color:#e9e9e4;color:#666;border-radius:6px}
+.size b{color:#333}
+.read{color:#222}
+.feature{padding:22px;margin:38px 0}
+.feature h2{font-size:23px}
+.check{border-color:#e8e8e3;border-radius:10px;background:#fafaf8}
+.check b{color:#555}
+.article{padding:17px}
+.article small{color:#777}
+.note{border-color:#888;color:#777}
+footer{border-color:#e5e5df;color:#777}
+.details-modal{background:#fff;color:#171717;border:1px solid #e5e5df;box-shadow:0 20px 70px #0002}
+.details-close{background:#f5f5f2;color:#222;border-color:#e3e3de}
+.details-modal .details-desc{color:#666}
+.details-weight{background:#f5f5f2}
+.details-link{background:#222;color:#fff;border-radius:10px}
+.welcome-screen{background:#f5f5f2f5}
+.welcome-card{background:#fff;border:1px solid #e6e6e1;border-radius:18px;box-shadow:0 18px 55px #00000012;color:#171717}
+.welcome-label,.welcome-count{color:#333}
+.welcome-count{border-color:#333}
+.offline-section{background:#fff;border:1px solid #e6e6e1;border-radius:14px}
+.offline-section h2{color:#222}
+.offline-section p{color:#777}
+.offline-open{background:#222;color:#fff;border:1px solid #222;border-radius:9px}
+.offline-backdrop{background:#0009}
+.offline-window{background:#fff;color:#171717;border:1px solid #e6e6e1;box-shadow:0 24px 80px #0003}
+.offline-close{background:#f5f5f2;color:#222;border-color:#e6e6e1}
+.offline-sub{color:#777}
+.offline-choice{background:#f7f7f4;color:#222;border:1px solid #e5e5df;border-radius:12px}
+.wood-board{box-shadow:0 8px 24px #0002}
+.wood-controls button{background:#f5f5f2;color:#222;border-color:#ddd}
+.result-card{background:#fff;color:#171717;border-color:#ddd;box-shadow:0 18px 60px #0002}
+.result-card h2{color:#222}
+.result-card p{color:#666}
+.result-card button{background:#222;color:#fff;border-color:#222}
+@media(max-width:740px){
+ .hero{padding:34px 0 24px}
+ .links{gap:14px}
+}
+@media(max-width:480px){
+ .wrap{width:calc(100% - 26px)}
+ .grid,.articles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .game .cover{height:92px}
+ .game .body{padding:10px}
+ .game h3{font-size:14px}
+ .game p{font-size:11px;line-height:1.45}
+ .game .stats span{font-size:9px}
+ .game .size{font-size:10px}
+ .hero h1{letter-spacing:-2px}
+ .head h2{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){.game{transition:none}}
 </style></head><body><div class="welcome-screen" id="welcome-screen" role="status" aria-live="polite"><div class="welcome-card"><div class="welcome-label">PIXEL LIGERO</div><h2>Bienvenido</h2><p>Preparando el catálogo para ti...</p><div class="welcome-count" id="welcome-count">5</div></div></div><header><div class="wrap nav"><a class="brand" href="#"><b>PIXEL</b> LIGERO</a><nav class="links"><a href="#juegos">Juegos</a><a href="#herramientas">Herramientas</a></nav></div></header><main class="wrap">
 <section class="hero"><div><div class="eyebrow">VIDEOJUEGOS / ANDROID / RENDIMIENTO</div><br><button class="offline-jump" id="offline-jump">Juegos offline ↓</button><h1>Juegos buenos.<br><span>Celulares modestos.</span></h1><p>Un catálogo de videojuegos para celulares de gama baja y media, con títulos que no exigen demasiado almacenamiento ni potencia.</p><a class="pill" href="#juegos">EXPLORAR JUEGOS ↓</a></div><aside><small>LA IDEA ES SIMPLE</small><strong>Menos peso.<br>Más juego.</strong><small>Recomendaciones para gama baja y media.</small></aside></section>
 <section id="juegos"><div class="head"><div class="eyebrow">CATÁLOGO</div><h2>Juegos para probar</h2><p>Busca por nombre o filtra por el tipo de dispositivo.</p></div><div class="tools" id="tier-tools">
