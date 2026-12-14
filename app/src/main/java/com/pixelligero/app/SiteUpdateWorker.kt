@@ -8,13 +8,16 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
-class SiteUpdateWorker(
-    context: Context,
-    params: WorkerParameters
-) : Worker(context, params) {
+class SiteUpdateWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
         return try {
-            SiteUpdater.download(applicationContext)
+            SiteUpdater.download(applicationContext) { percent, current, total ->
+                setProgressAsync(androidx.work.workDataOf(
+                    "percent" to percent,
+                    "currentFile" to current,
+                    "totalFiles" to total
+                ))
+            }
             Result.success()
         } catch (_: Exception) {
             Result.failure()
@@ -23,17 +26,14 @@ class SiteUpdateWorker(
 }
 
 private object SiteUpdater {
-    private const val SITE_BASE_URL =
-        "https://raw.githubusercontent.com/limenzapantera-creator/vercel-proyect/main"
+    private const val SITE_BASE_URL = "https://raw.githubusercontent.com/limenzapantera-creator/vercel-proyect/main"
     private const val MANIFEST_URL = "$SITE_BASE_URL/offline/manifest.json"
-
     private val lock = Any()
 
-    fun download(context: Context) = synchronized(lock) {
+    fun download(context: Context, onProgress: (Int, Int, Int) -> Unit) = synchronized(lock) {
         val siteDirectory = File(context.filesDir, "pixel-site")
         val stagingDirectory = File(context.filesDir, "pixel-site-next")
         val backupDirectory = File(context.filesDir, "pixel-site-backup")
-
         stagingDirectory.deleteRecursively()
         stagingDirectory.mkdirs()
 
@@ -42,35 +42,27 @@ private object SiteUpdater {
             readTimeout = 20000
             requestMethod = "GET"
         }
-
         val manifestText = try {
-            require(manifestConnection.responseCode in 200..299) {
-                "Could not download offline manifest"
-            }
+            require(manifestConnection.responseCode in 200..299) { "No se pudo descargar el manifiesto" }
             manifestConnection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
         } finally {
             manifestConnection.disconnect()
         }
 
-        val manifest = JSONObject(manifestText)
-        val files = manifest.getJSONArray("files")
-        require(files.length() > 0 && files.length() <= 200) { "Invalid offline manifest" }
-
+        val files = JSONObject(manifestText).getJSONArray("files")
+        require(files.length() > 0 && files.length() <= 200) { "Manifiesto no válido" }
+        val total = files.length()
         val rewrittenImages = linkedMapOf<String, String>()
 
-        for (i in 0 until files.length()) {
+        for (i in 0 until total) {
             val item = files.getJSONObject(i)
             val relativePath = item.getString("path")
             val remotePath = item.optString("url", "/$relativePath")
             val required = item.optBoolean("required", true)
-            require(isSafeRelativePath(relativePath)) { "Invalid file path" }
-
-            val remoteUrl = if (remotePath.startsWith("https://")) {
-                URL(remotePath)
-            } else {
-                URL(SITE_BASE_URL.trimEnd('/') + "/" + remotePath.trimStart('/'))
-            }
-            require(remoteUrl.protocol == "https") { "Only HTTPS downloads are allowed" }
+            require(isSafeRelativePath(relativePath)) { "Ruta no válida" }
+            val remoteUrl = if (remotePath.startsWith("https://")) URL(remotePath)
+                else URL(SITE_BASE_URL.trimEnd('/') + "/" + remotePath.trimStart('/'))
+            require(remoteUrl.protocol == "https") { "Solo se permiten descargas HTTPS" }
 
             try {
                 val connection = (remoteUrl.openConnection() as HttpURLConnection).apply {
@@ -79,63 +71,56 @@ private object SiteUpdater {
                     instanceFollowRedirects = true
                     requestMethod = "GET"
                 }
-
                 try {
-                    require(connection.responseCode in 200..299) {
-                        "Download failed: $remoteUrl"
-                    }
-
-                    val finalPath = if (relativePath.endsWith(".img")) {
-                        relativePath.removeSuffix(".img") +
-                            extensionForMime(connection.contentType)
-                    } else {
-                        relativePath
-                    }
-
+                    require(connection.responseCode in 200..299) { "Falló la descarga: $remoteUrl" }
+                    val finalPath = if (relativePath.endsWith(".img"))
+                        relativePath.removeSuffix(".img") + extensionForMime(connection.contentType)
+                    else relativePath
                     val target = File(stagingDirectory, finalPath)
                     target.parentFile?.mkdirs()
+
                     connection.inputStream.use { input ->
                         target.outputStream().buffered().use { output ->
-                            input.copyTo(output)
+                            val buffer = ByteArray(8192)
+                            var count: Int
+                            while (input.read(buffer).also { count = it } != -1) {
+                                output.write(buffer, 0, count)
+                                val fileFraction = if (connection.contentLengthLong > 0)
+                                    count.toDouble() / connection.contentLengthLong.toDouble() else 0.0
+                                val percent = (((i + fileFraction) / total) * 100).toInt().coerceIn(0, 99)
+                                onProgress(percent, i + 1, total)
+                            }
                         }
                     }
-
-                    if (relativePath != "index.html") {
-                        rewrittenImages[remoteUrl.toString()] = finalPath
-                    }
+                    if (relativePath != "index.html") rewrittenImages[remoteUrl.toString()] = finalPath
                 } finally {
                     connection.disconnect()
                 }
             } catch (error: Exception) {
                 if (required) throw error
             }
+            onProgress((((i + 1).toDouble() / total) * 100).toInt().coerceAtMost(99), i + 1, total)
         }
 
         val downloadedIndex = File(stagingDirectory, "index.html")
-        require(downloadedIndex.isFile) { "index.html was not downloaded" }
-
+        require(downloadedIndex.isFile) { "No se descargó index.html" }
         var html = downloadedIndex.readText(Charsets.UTF_8)
-        for ((remoteUrl, localPath) in rewrittenImages) {
-            html = html.replace(remoteUrl, localPath)
-        }
+        for ((remoteUrl, localPath) in rewrittenImages) html = html.replace(remoteUrl, localPath)
         downloadedIndex.writeText(html, Charsets.UTF_8)
 
         backupDirectory.deleteRecursively()
-        if (siteDirectory.exists() && !siteDirectory.renameTo(backupDirectory)) {
-            throw IllegalStateException("Could not preserve the previous offline copy")
-        }
-
+        if (siteDirectory.exists() && !siteDirectory.renameTo(backupDirectory))
+            throw IllegalStateException("No se pudo conservar la copia anterior")
         if (!stagingDirectory.renameTo(siteDirectory)) {
             if (backupDirectory.exists()) backupDirectory.renameTo(siteDirectory)
-            throw IllegalStateException("Could not activate the new offline copy")
+            throw IllegalStateException("No se pudo activar la nueva copia")
         }
-
         backupDirectory.deleteRecursively()
+        onProgress(100, total, total)
     }
 
     private fun extensionForMime(contentType: String?): String {
-        val mime = contentType?.substringBefore(';')?.trim()?.lowercase()
-        return when (mime) {
+        return when (contentType?.substringBefore(';')?.trim()?.lowercase()) {
             "image/png" -> ".png"
             "image/webp" -> ".webp"
             "image/gif" -> ".gif"
