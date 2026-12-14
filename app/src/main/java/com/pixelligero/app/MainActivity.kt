@@ -22,7 +22,6 @@ class MainActivity : Activity() {
     private val stagingDirectory by lazy { File(filesDir, "pixel-site-next") }
     private val backupDirectory by lazy { File(filesDir, "pixel-site-backup") }
 
-    // The site must publish /offline/manifest.json with every file needed offline.
     private val siteBaseUrl = "https://juegos-ligeros.vercel.app"
     private val manifestUrl = "$siteBaseUrl/offline/manifest.json"
 
@@ -69,14 +68,13 @@ class MainActivity : Activity() {
     }
 
     private fun showSavedSiteOrMessage() {
-        val index = File(siteDirectory, "index.html")
-        if (index.isFile) {
+        if (File(siteDirectory, "index.html").isFile) {
             webView.loadUrl("https://appassets.androidplatform.net/site/index.html")
         } else {
             webView.loadDataWithBaseURL(
                 null,
                 "<html><meta name='viewport' content='width=device-width, initial-scale=1'>" +
-                    "<body style='font-family:sans-serif;background:#111;color:#eee;padding:24px'>" +
+                    "<body style='font-family:sans-serif;background:#090909;color:#eee;padding:24px'>" +
                     "<h2>Pixel Ligero</h2><p>Conectate a internet para descargar la primera versión.</p></body></html>",
                 "text/html",
                 "UTF-8",
@@ -93,7 +91,6 @@ class MainActivity : Activity() {
                     webView.loadUrl("https://appassets.androidplatform.net/site/index.html")
                 }
             } catch (_: Exception) {
-                // Keep the previous offline copy if the connection or download fails.
                 if (!File(siteDirectory, "index.html").isFile) {
                     mainHandler.post { showSavedSiteOrMessage() }
                 }
@@ -112,6 +109,7 @@ class MainActivity : Activity() {
         }
 
         val manifestText = try {
+            require(manifestConnection.responseCode in 200..299) { "Could not download offline manifest" }
             manifestConnection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
         } finally {
             manifestConnection.disconnect()
@@ -119,12 +117,15 @@ class MainActivity : Activity() {
 
         val manifest = JSONObject(manifestText)
         val files = manifest.getJSONArray("files")
-        require(files.length() > 0) { "The offline manifest has no files" }
+        require(files.length() > 0 && files.length() <= 200) { "Invalid offline manifest" }
+
+        val rewrittenImages = linkedMapOf<String, String>()
 
         for (i in 0 until files.length()) {
             val item = files.getJSONObject(i)
             val relativePath = item.getString("path")
             val remotePath = item.optString("url", "/$relativePath")
+            val required = item.optBoolean("required", true)
             require(isSafeRelativePath(relativePath)) { "Invalid file path" }
 
             val remoteUrl = if (remotePath.startsWith("https://")) {
@@ -132,28 +133,50 @@ class MainActivity : Activity() {
             } else {
                 URL(siteBaseUrl.trimEnd('/') + "/" + remotePath.trimStart('/'))
             }
-            require(remoteUrl.host == URL(siteBaseUrl).host && remoteUrl.protocol == "https") {
-                "Offline files must be hosted on the Pixel Ligero domain"
-            }
+            require(remoteUrl.protocol == "https") { "Only HTTPS downloads are allowed" }
 
-            val target = File(stagingDirectory, relativePath)
-            target.parentFile?.mkdirs()
-
-            val connection = (remoteUrl.openConnection() as HttpURLConnection).apply {
-                connectTimeout = 15000
-                readTimeout = 30000
-                requestMethod = "GET"
-            }
             try {
-                connection.inputStream.use { input ->
-                    target.outputStream().buffered().use { output -> input.copyTo(output) }
+                val connection = (remoteUrl.openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15000
+                    readTimeout = 30000
+                    instanceFollowRedirects = true
+                    requestMethod = "GET"
                 }
-            } finally {
-                connection.disconnect()
+
+                try {
+                    require(connection.responseCode in 200..299) { "Download failed: $remoteUrl" }
+
+                    val finalPath = if (relativePath.endsWith(".img")) {
+                        relativePath.removeSuffix(".img") + extensionForMime(connection.contentType)
+                    } else {
+                        relativePath
+                    }
+
+                    val target = File(stagingDirectory, finalPath)
+                    target.parentFile?.mkdirs()
+                    connection.inputStream.use { input ->
+                        target.outputStream().buffered().use { output -> input.copyTo(output) }
+                    }
+
+                    if (relativePath != "index.html") {
+                        rewrittenImages[remoteUrl.toString()] = finalPath
+                    }
+                } finally {
+                    connection.disconnect()
+                }
+            } catch (error: Exception) {
+                if (required) throw error
             }
         }
 
-        require(File(stagingDirectory, "index.html").isFile) { "index.html was not downloaded" }
+        val downloadedIndex = File(stagingDirectory, "index.html")
+        require(downloadedIndex.isFile) { "index.html was not downloaded" }
+
+        var html = downloadedIndex.readText(Charsets.UTF_8)
+        for ((remoteUrl, localPath) in rewrittenImages) {
+            html = html.replace(remoteUrl, localPath)
+        }
+        downloadedIndex.writeText(html, Charsets.UTF_8)
 
         backupDirectory.deleteRecursively()
         if (siteDirectory.exists() && !siteDirectory.renameTo(backupDirectory)) {
@@ -166,6 +189,18 @@ class MainActivity : Activity() {
         }
 
         backupDirectory.deleteRecursively()
+    }
+
+    private fun extensionForMime(contentType: String?): String {
+        val mime = contentType?.substringBefore(';')?.trim()?.lowercase()
+        return when (mime) {
+            "image/png" -> ".png"
+            "image/webp" -> ".webp"
+            "image/gif" -> ".gif"
+            "image/svg+xml" -> ".svg"
+            "image/avif" -> ".avif"
+            else -> ".jpg"
+        }
     }
 
     private fun isSafeRelativePath(path: String): Boolean {
