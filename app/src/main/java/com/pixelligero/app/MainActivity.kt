@@ -22,7 +22,7 @@ class MainActivity : Activity() {
     private val stagingDirectory by lazy { File(filesDir, "pixel-site-next") }
     private val backupDirectory by lazy { File(filesDir, "pixel-site-backup") }
 
-    private val siteBaseUrl = "https://juegos-ligeros.vercel.app"
+    private val siteBaseUrl = "https://raw.githubusercontent.com/limenzapantera-creator/vercel-proyect/main"
     private val manifestUrl = "$siteBaseUrl/offline/manifest.json"
 
     override fun onCreate(savedInstanceState: Bundle?) {
