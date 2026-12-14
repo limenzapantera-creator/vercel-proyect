@@ -16,7 +16,15 @@
 .details-modal .details-desc{color:#ccc;font-size:14px;text-align:center}
 .details-weight{margin:16px 0;padding:12px;background:#222;border-radius:8px;font-size:13px}
 .details-link{display:block;text-align:center;background:var(--red);padding:11px 14px;border-radius:8px;font-weight:800;margin-top:14px}
-</style></head><body><header><div class="wrap nav"><a class="brand" href="#"><b>PIXEL</b> LIGERO</a><nav class="links"><a href="#juegos">Juegos</a><a href="#herramientas">Herramientas</a></nav></div></header><main class="wrap">
+
+.welcome-screen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(5,5,5,.96);opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
+.welcome-screen.hide{opacity:0;visibility:hidden;pointer-events:none}
+.welcome-card{width:min(390px,100%);padding:30px 24px;text-align:center;background:linear-gradient(145deg,#1d1717,#111);border:1px solid #542626;border-radius:18px;box-shadow:0 22px 80px #000b}
+.welcome-label{color:var(--red2);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.welcome-card h2{margin:12px 0 6px;font-size:28px;line-height:1.15}
+.welcome-card p{margin:0;color:var(--muted);font-size:14px}
+.welcome-count{display:grid;place-items:center;width:76px;height:76px;margin:23px auto 0;border:2px solid var(--red);border-radius:50%;color:var(--red2);font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
+</style></head><body><div class="welcome-screen" id="welcome-screen" role="status" aria-live="polite"><div class="welcome-card"><div class="welcome-label">PIXEL LIGERO</div><h2>Bienvenido</h2><p>Preparando el catálogo para ti...</p><div class="welcome-count" id="welcome-count">5</div></div></div><header><div class="wrap nav"><a class="brand" href="#"><b>PIXEL</b> LIGERO</a><nav class="links"><a href="#juegos">Juegos</a><a href="#herramientas">Herramientas</a></nav></div></header><main class="wrap">
 <section class="hero"><div><div class="eyebrow">VIDEOJUEGOS / ANDROID / RENDIMIENTO</div><h1>Juegos buenos.<br><span>Celulares modestos.</span></h1><p>Un catálogo de videojuegos para celulares de gama baja y media, con títulos que no exigen demasiado almacenamiento ni potencia.</p><a class="pill" href="#juegos">EXPLORAR JUEGOS ↓</a></div><aside><small>LA IDEA ES SIMPLE</small><strong>Menos peso.<br>Más juego.</strong><small>Recomendaciones para gama baja y media.</small></aside></section>
 <section id="juegos"><div class="head"><div class="eyebrow">CATÁLOGO</div><h2>Juegos para probar</h2><p>Busca por nombre o filtra por el tipo de dispositivo.</p></div><div class="tools" id="tier-tools">
 <input id="search" class="search" type="search" placeholder="Buscar juegos..." aria-label="Buscar juegos">
@@ -151,6 +159,19 @@
 <a class="details-link" id="details-link" href="#" target="_blank" rel="noopener">Abrir en Google Play</a>
 </div></div>
 <footer><div class="wrap foot"><span><b>PIXEL LIGERO</b> / Juegos que sí corren.</span><span>Proyecto independiente / Información orientativa</span></div></footer><script>
+const welcomeScreen=document.getElementById('welcome-screen');
+const welcomeCount=document.getElementById('welcome-count');
+let welcomeRemaining=5;
+const welcomeTimer=setInterval(()=>{
+  welcomeRemaining--;
+  welcomeCount.textContent=String(welcomeRemaining);
+  if(welcomeRemaining<=0){
+    clearInterval(welcomeTimer);
+    welcomeScreen.classList.add('hide');
+    setTimeout(()=>welcomeScreen.remove(),500);
+  }
+},1000);
+
 const searchInput=document.getElementById('search');
 const cards=[...document.querySelectorAll('#juegos .game')];
 const tierButtons=[...document.querySelectorAll('[data-tier-filter]')];
