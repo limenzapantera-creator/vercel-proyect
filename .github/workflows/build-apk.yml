@@ -26,10 +26,13 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug
 
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/pixel-ligero7.0.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: pixel-ligero-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: pixel-ligero7.0
+          path: app/build/outputs/apk/debug/pixel-ligero7.0.apk
           if-no-files-found: error
           retention-days: 14
