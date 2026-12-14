@@ -17,7 +17,7 @@ class SiteUpdateWorker(
             SiteUpdater.download(applicationContext)
             Result.success()
         } catch (_: Exception) {
-            Result.retry()
+            Result.failure()
         }
     }
 }
