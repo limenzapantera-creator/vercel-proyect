@@ -1,6 +1,6 @@
 package com.pixelligero.app
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -22,7 +22,7 @@ import androidx.webkit.WebViewClientCompat
 import java.io.File
 import java.util.concurrent.TimeUnit
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
     private lateinit var loadingPanel: LinearLayout
     private lateinit var progressBar: ProgressBar
