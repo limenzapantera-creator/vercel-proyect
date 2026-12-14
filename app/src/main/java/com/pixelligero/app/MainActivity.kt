@@ -6,11 +6,9 @@ import android.os.Bundle
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
@@ -81,6 +79,7 @@ class MainActivity : Activity() {
     }
 
     private fun scheduleSiteUpdates() {
+        val workManager = WorkManager.getInstance(applicationContext)
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
@@ -89,21 +88,27 @@ class MainActivity : Activity() {
             .setConstraints(constraints)
             .build()
 
-        WorkManager.getInstance(applicationContext).enqueueUniqueWork(
+        workManager.enqueueUniqueWork(
             IMMEDIATE_UPDATE_WORK,
             ExistingWorkPolicy.KEEP,
             immediate
         )
 
-        val periodic = PeriodicWorkRequestBuilder<SiteUpdateWorker>(6, TimeUnit.HOURS)
-            .setConstraints(constraints)
-            .build()
+        // Each app opening restarts the two-hour checking window.
+        workManager.cancelAllWorkByTag(SCHEDULED_UPDATE_TAG)
+        for (minute in 20..120 step 20) {
+            val request = OneTimeWorkRequestBuilder<SiteUpdateWorker>()
+                .setInitialDelay(minute.toLong(), TimeUnit.MINUTES)
+                .setConstraints(constraints)
+                .addTag(SCHEDULED_UPDATE_TAG)
+                .build()
 
-        WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork(
-            PERIODIC_UPDATE_WORK,
-            ExistingPeriodicWorkPolicy.KEEP,
-            periodic
-        )
+            workManager.enqueueUniqueWork(
+                "$SCHEDULED_UPDATE_PREFIX-$minute",
+                ExistingWorkPolicy.REPLACE,
+                request
+            )
+        }
     }
 
     private fun observeImmediateUpdate() {
@@ -120,6 +125,7 @@ class MainActivity : Activity() {
 
     companion object {
         private const val IMMEDIATE_UPDATE_WORK = "pixel-site-update-now"
-        private const val PERIODIC_UPDATE_WORK = "pixel-site-update-periodic"
+        private const val SCHEDULED_UPDATE_TAG = "pixel-site-update-window"
+        private const val SCHEDULED_UPDATE_PREFIX = "pixel-site-update-after-open"
     }
 }
