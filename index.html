@@ -299,6 +299,7 @@ body.theme-dark .age-submit{background:#f1f2f3;color:#171717}
    <button class="theme-option" data-theme-choice="dark"><span>Oscuro<small>Diseño minimalista oscuro</small></span><span class="theme-check">✓</span></button>
    <button class="theme-option" data-theme-choice="classic"><span>Clásico<small>Paleta de colores original</small></span><span class="theme-check">✓</span></button>
   </div>
+  <button class="theme-option" id="age-change" type="button" style="margin-top:10px"><span>Cambiar edad<small>Actualizar el catálogo según la edad</small></span><span>›</span></button>
  </section>
 </div><main class="wrap">
 <section class="hero"><div><div class="eyebrow">VIDEOJUEGOS / ANDROID / RENDIMIENTO</div><br><button class="offline-jump" id="offline-jump">Juegos offline ↓</button><h1>Juegos buenos.<br><span>Celulares modestos.</span></h1><p>Un catálogo de videojuegos para celulares de gama baja y media, con títulos que no exigen demasiado almacenamiento ni potencia.</p><a class="pill" href="#juegos">EXPLORAR JUEGOS ↓</a></div><aside><small>LA IDEA ES SIMPLE</small><strong>Menos peso.<br>Más juego.</strong><small>Recomendaciones para gama baja y media.</small></aside></section>
@@ -711,6 +712,13 @@ document.querySelectorAll('#juegos .game,#herramientas .game').forEach(card=>{
  backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  choices.forEach(b=>b.addEventListener('click',()=>applyTheme(b.dataset.themeChoice)));
+ document.getElementById('age-change')?.addEventListener('click',()=>{
+  close();
+  ageInput.value='';
+  ageError.textContent='';
+  ageScreen.hidden=false;
+  ageInput.focus();
+ });
 })();
 /* Calculadora Fax: operaciones racionales y pasos */
 (()=>{
