@@ -33,6 +33,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pixel-ligero16.30
-          path: app/build/outputs/apk/debug/pixel-ligero7.0.apk
+          path: app/build/outputs/apk/debug/pixel-ligero16.30.apk
           if-no-files-found: error
           retention-days: 14
