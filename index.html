@@ -251,6 +251,18 @@ body.theme-classic .fax-key.equal{background:#8b6035;color:#fff4df;border-color:
 .fax-work-item{margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid #292929}
 .fax-column-work{display:block;width:max-content;max-width:100%;margin:0 auto;padding:4px 12px;background:transparent;color:#f4f4f4;font:500 24px/1.35 ui-monospace,monospace;white-space:pre;overflow-x:auto}
 .fax-final-work{padding:10px 4px;color:#fff;font-size:17px;font-weight:800}
+
+/* Sugerencias */
+.suggest-section{margin:26px 0 34px;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.suggest-head{margin-bottom:15px}.suggest-head h2{font-size:22px;margin:0 0 5px;letter-spacing:-.6px}.suggest-head p{font-size:13px;color:var(--muted);margin:0}
+.suggest-open{margin-top:15px;padding:10px 15px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--fg,var(--text,#191919));font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+.suggest-form{display:none;margin-top:17px;gap:11px}.suggest-form.open{display:grid}
+.suggest-form label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--fg,var(--text,#191919))}
+.suggest-form input,.suggest-form textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg,var(--text,#191919));font:inherit;font-size:14px;outline:none}
+.suggest-form textarea{min-height:105px;resize:vertical}.suggest-form input:focus,.suggest-form textarea:focus{border-color:var(--accent,#555)}
+.suggest-send{justify-self:start;padding:10px 16px;border:0;border-radius:9px;background:var(--fg,#222);color:var(--bg,#fff);font:inherit;font-weight:800;cursor:pointer}
+.suggest-send:disabled{opacity:.55;cursor:wait}.suggest-status{min-height:20px;margin:0;font-size:12px;color:var(--muted)}
+.suggest-honey{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 </style></head><body><div class="welcome-screen" id="welcome-screen" role="status" aria-live="polite"><div class="welcome-card"><div class="welcome-label">PIXEL LIGERO</div><h2>Bienvenido</h2><p>Preparando el catálogo para ti...</p><div class="welcome-count" id="welcome-count">5</div></div></div><header><div class="wrap nav"><a class="brand" href="#"><b>PIXEL</b> LIGERO</a><nav class="links"><a href="#juegos">Juegos</a><a href="#herramientas">Herramientas</a></nav><button class="settings-trigger" id="settings-open" type="button">Ajustes</button></div></header>
 <div class="settings-backdrop" id="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
  <section class="settings-panel">
@@ -466,6 +478,20 @@ body.theme-classic .fax-key.equal{background:#8b6035;color:#fff4df;border-color:
 </section>
 
 <section class="offline-section" id="juegos-offline"><h2>Juegos offline</h2><p>Dos clásicos para jugar directamente desde esta página, sin conexión.</p><button class="offline-open" id="offline-open">Abrir juegos</button><button class="fax-trigger" id="fax-open" type="button">Calculadora Fax</button></section>
+
+<section class="suggest-section" id="enviar-sugerencia" aria-labelledby="suggest-title">
+ <div class="suggest-head"><h2 id="suggest-title">¿Qué debería añadir?</h2><p>Envía una idea para mejorar Pixel Ligero.</p></div>
+ <button class="suggest-open" id="suggest-open" type="button" aria-expanded="false" aria-controls="suggest-form">Enviar sugerencia</button>
+ <form class="suggest-form" id="suggest-form">
+  <label for="suggest-name">Nombre <span style="font-weight:400;color:var(--muted)">(opcional)</span><input id="suggest-name" name="name" type="text" maxlength="60" placeholder="Cómo te llamas"></label>
+  <label for="suggest-message">Tu sugerencia<textarea id="suggest-message" name="message" maxlength="1200" minlength="5" required placeholder="Me gustaría que añadieras..."></textarea></label>
+  <input class="suggest-honey" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <input type="hidden" name="_subject" value="Nueva sugerencia para Pixel Ligero">
+  <input type="hidden" name="_template" value="table">
+  <button class="suggest-send" id="suggest-send" type="submit">Enviar</button>
+  <p class="suggest-status" id="suggest-status" role="status" aria-live="polite"></p>
+ </form>
+</section>
 </main>
 <div class="offline-backdrop" id="offline-backdrop" role="dialog" aria-modal="true" aria-label="Juegos offline"><div class="offline-window"><button class="offline-close" id="offline-close" aria-label="Cerrar">×</button><div id="offline-menu"><h2 class="offline-title">Juegos offline</h2><p class="offline-sub">Elige un juego para comenzar</p><div class="offline-choices"><button class="offline-choice" data-offline-game="chess"><span>♟</span><strong>Ajedrez</strong></button><button class="offline-choice" data-offline-game="checkers"><span>●</span><strong>Damas</strong></button></div></div><div class="board-wrap" id="offline-board-wrap"><h2 class="offline-title" id="offline-game-title">Ajedrez</h2><p class="offline-sub" id="offline-turn">Turno de blancas</p><div class="board-status" id="offline-status">Selecciona una pieza y luego su destino.</div><div class="wood-board" id="offline-board"></div><div class="wood-controls"><button id="offline-reset">Reiniciar</button><button id="offline-menu-back">Elegir otro juego</button></div></div><div class="result-overlay" id="offline-result"><div class="result-card"><h2 id="offline-result-title">WIN</h2><p id="offline-result-message">Has ganado la partida.</p><button id="offline-result-replay">Jugar otra vez</button></div></div></div></div>
 <div class="details-backdrop" id="details-backdrop" role="dialog" aria-modal="true" aria-label="Detalles de la aplicación">
@@ -656,4 +682,37 @@ document.querySelectorAll('#juegos .game,#herramientas .game').forEach(card=>{
  document.getElementById('fax-keys').addEventListener('click',e=>{const b=e.target.closest('button[data-fax]');if(!b)return;const k=b.dataset.fax;if(k==='clear'){display.value='';result.textContent='Resultado: —';steps.innerHTML='<li>Escribe una operación y pulsa =.</li>';display.focus();return}if(k==='back'){const a=display.selectionStart??0,z=display.selectionEnd??0;if(a===z&&a>0)display.setSelectionRange(a-1,z);display.setRangeText('',display.selectionStart,display.selectionEnd,'end');display.focus();return}if(k==='equals'){calculate();return}if(k==='fraction'){insert('()/()');const pos=display.selectionStart;display.setSelectionRange(pos-4,pos-4);return}if(k==='half'){insert('1/2');return}if(k==='decimal'){insert('.');return}if(k==='sign'){const a=display.selectionStart??display.value.length;insert('-');return}insert(k)});
  display.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='='){e.preventDefault();calculate()}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-})();</script></body></html>
+})();
+/* Envío de sugerencias a Gmail mediante FormSubmit */
+(()=>{
+ const form=document.getElementById('suggest-form');
+ const open=document.getElementById('suggest-open');
+ const send=document.getElementById('suggest-send');
+ const status=document.getElementById('suggest-status');
+ if(!form||!open||!send||!status)return;
+ open.addEventListener('click',()=>{
+  const expanded=open.getAttribute('aria-expanded')==='true';
+  open.setAttribute('aria-expanded',String(!expanded));
+  form.classList.toggle('open',!expanded);
+  open.textContent=expanded?'Enviar sugerencia':'Cerrar formulario';
+ });
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!form.reportValidity())return;
+  send.disabled=true;send.textContent='Enviando…';status.textContent='Enviando tu sugerencia…';
+  try{
+   const response=await fetch('https://formsubmit.co/ajax/pixelligero.web@gmail.com',{
+    method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify(Object.fromEntries(new FormData(form).entries()))
+   });
+   const data=await response.json();
+   if(data.success===true||data.success==='true'){
+    form.reset();status.textContent='¡Sugerencia enviada! Gracias por ayudar a mejorar Pixel Ligero.';
+   }else{
+    status.textContent=data.message||'No se pudo enviar. Inténtalo de nuevo más tarde.';
+   }
+  }catch(error){status.textContent='No se pudo conectar. Comprueba tu conexión e inténtalo otra vez.';}
+  finally{send.disabled=false;send.textContent='Enviar';}
+ });
+})();
+</script></body></html>
