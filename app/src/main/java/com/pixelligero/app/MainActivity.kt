@@ -2,6 +2,8 @@ package com.pixelligero.app
 
 import androidx.activity.ComponentActivity
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -11,6 +13,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import android.widget.Button
 import android.graphics.Color
 import androidx.work.Constraints
@@ -46,6 +49,7 @@ class MainActivity : ComponentActivity() {
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            settings.setSupportMultipleWindows(false)
             settings.allowFileAccess = false
             settings.allowContentAccess = false
         }
@@ -61,6 +65,33 @@ class MainActivity : ComponentActivity() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url
                 if (uri.host == "appassets.androidplatform.net") return false
+
+                if (uri.host == "play.google.com" && uri.path == "/store/apps/details") {
+                    val packageName = uri.getQueryParameter("id")
+                    if (!packageName.isNullOrBlank()) {
+                        val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
+                        if (launchIntent != null) {
+                            try {
+                                startActivity(launchIntent)
+                            } catch (_: Exception) {
+                                Toast.makeText(this@MainActivity, "No se pudo abrir la aplicación.", Toast.LENGTH_SHORT).show()
+                            }
+                        } else {
+                            try {
+                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName")))
+                            } catch (_: Exception) {
+                                Toast.makeText(this@MainActivity, "Esta aplicación no está instalada y no se encontró Google Play.", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                    return true
+                }
+                if (uri.scheme == "market") {
+                    val packageName = uri.getQueryParameter("id")
+                    val launchIntent = packageName?.let { packageManager.getLaunchIntentForPackage(it) }
+                    if (launchIntent != null) startActivity(launchIntent)
+                    return true
+                }
                 return true
             }
         }

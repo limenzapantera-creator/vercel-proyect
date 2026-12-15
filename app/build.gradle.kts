@@ -11,8 +11,8 @@ android {
         applicationId = "com.pixelligero.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 2
-        versionName = "7.0"
+        versionCode = 3
+        versionName = "16.30"
     }
 
     buildTypes {
