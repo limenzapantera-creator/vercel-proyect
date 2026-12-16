@@ -5,6 +5,7 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import org.json.JSONObject
 import java.io.File
+import android.os.StatFs
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -55,8 +56,13 @@ private object SiteUpdater {
         val manifest = JSONObject(manifestText)
         val remoteVersion = manifest.optString("version", "")
         val preferences = context.getSharedPreferences("pixel-site-update", Context.MODE_PRIVATE)
+        val availableBytes = StatFs(context.filesDir.absolutePath).availableBytes
+        val lowStorageMode = resolveLowStorageMode(availableBytes, preferences)
         val installedVersion = preferences.getString("version", null)
-        if (installedVersion != null && installedVersion == remoteVersion && File(siteDirectory, "index.html").isFile) {
+        val previousMode = preferences.getString("download-mode", null)
+        val currentMode = if (lowStorageMode) "light" else "full"
+        if (installedVersion != null && installedVersion == remoteVersion &&
+            previousMode == currentMode && File(siteDirectory, "index.html").isFile) {
             stagingDirectory.deleteRecursively()
             return@synchronized false
         }
@@ -72,6 +78,16 @@ private object SiteUpdater {
             val remotePath = item.optString("url", "/$relativePath")
             val required = item.optBoolean("required", true)
             require(isSafeRelativePath(relativePath)) { "Ruta no válida" }
+
+            // In low-storage mode, keep image URLs in the original HTML so WebView
+            // loads them from the network instead of storing them inside the app.
+            val isImage = relativePath.startsWith("images/") ||
+                relativePath.substringAfterLast('.', "").lowercase() in
+                setOf("png", "jpg", "jpeg", "webp", "gif", "svg", "avif", "img")
+            if (lowStorageMode && isImage) {
+                onProgress((((i + 1).toDouble() / total) * 100).toInt().coerceAtMost(99), i + 1, total)
+                continue
+            }
             val remoteUrl = if (remotePath.startsWith("https://")) URL(remotePath)
                 else URL(SITE_BASE_URL.trimEnd('/') + "/" + remotePath.trimStart('/'))
             require(remoteUrl.protocol == "https") { "Solo se permiten descargas HTTPS" }
@@ -130,9 +146,22 @@ private object SiteUpdater {
             throw IllegalStateException("No se pudo activar la nueva copia")
         }
         backupDirectory.deleteRecursively()
-        preferences.edit().putString("version", remoteVersion).apply()
+        preferences.edit().putString("version", remoteVersion).putString("download-mode", currentMode).apply()
         onProgress(100, total, total)
         true
+    }
+
+    private fun resolveLowStorageMode(availableBytes: Long, preferences: android.content.SharedPreferences): Boolean {
+        val thresholdLow = 200L * 1024L * 1024L
+        val thresholdFull = 300L * 1024L * 1024L
+        val previousMode = preferences.getString("download-mode", null)
+        return when {
+            availableBytes < thresholdLow -> true
+            availableBytes > thresholdFull -> false
+            previousMode == "light" -> true
+            previousMode == "full" -> false
+            else -> availableBytes < thresholdLow
+        }
     }
 
     private fun extensionForMime(contentType: String?): String {
