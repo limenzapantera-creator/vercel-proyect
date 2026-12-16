@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.os.StatFs
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
@@ -25,6 +26,7 @@ import androidx.work.WorkManager
 import androidx.webkit.WebViewAssetLoader
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import android.webkit.WebSettings
 import androidx.webkit.WebViewClientCompat
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -46,7 +48,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val storagePreferences = getSharedPreferences("pixel-site-update", MODE_PRIVATE)
+        val availableBytes = StatFs(filesDir.absolutePath).availableBytes
+        val previousDownloadMode = storagePreferences.getString("download-mode", null)
+        val lowStorageMode = when {
+            availableBytes < 200L * 1024L * 1024L -> true
+            availableBytes > 300L * 1024L * 1024L -> false
+            else -> previousDownloadMode == "light"
+        }
+
         webView = WebView(this).apply {
+            settings.cacheMode = if (lowStorageMode) WebSettings.LOAD_NO_CACHE else WebSettings.LOAD_DEFAULT
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.setSupportMultipleWindows(false)
