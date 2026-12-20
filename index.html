@@ -278,6 +278,41 @@ body.theme-classic .fax-key.equal{background:#8b6035;color:#fff4df;border-color:
 .age-card small{display:block;margin-top:14px;color:var(--muted,#777);font-size:11px;line-height:1.5}
 body.theme-dark .age-screen{background:rgba(17,18,20,.98)}
 body.theme-dark .age-submit{background:#f1f2f3;color:#171717}
+
+
+/* Centro de herramientas Pixel Ligero */
+.tool-hub-trigger{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:11px 17px;border:1px solid #222;border-radius:10px;background:#222;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.tool-hub-trigger:hover{background:#444}
+.tool-hub-backdrop{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:14px;background:#0009}
+.tool-hub-backdrop.open{display:flex}
+.tool-hub-window{position:relative;width:min(650px,100%);max-height:92vh;overflow:auto;padding:22px;background:var(--panel,#fff);color:var(--fg,#191919);border:1px solid var(--line,#e6e6e1);border-radius:17px;box-shadow:0 22px 75px #0004}
+.tool-hub-close{position:absolute;right:13px;top:12px;width:35px;height:35px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:inherit;font-size:22px;cursor:pointer}
+.tool-hub-window h2{margin:0 45px 5px 0;font-size:24px;letter-spacing:-.7px}
+.tool-hub-sub{margin:0 0 18px;color:var(--muted);font-size:13px}
+.tool-hub-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tool-hub-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:17px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:inherit;text-align:left;font:inherit;cursor:pointer}
+.tool-hub-card:hover{border-color:#888}
+.tool-hub-icon{font-size:28px}
+.tool-hub-card strong{font-size:15px}
+.tool-hub-card small{color:var(--muted);font-size:12px;line-height:1.45}
+.tool-panel{display:none}
+.tool-panel.active{display:block}
+.tool-back{margin:0 0 15px;padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.tool-field{display:grid;gap:6px;margin:12px 0}
+.tool-field label{font-size:12px;font-weight:750;color:var(--muted)}
+.tool-field input,.tool-field textarea,.tool-field select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:inherit;font:inherit;font-size:14px;min-width:0}
+.tool-field textarea{min-height:115px;resize:vertical}
+.tool-action{padding:10px 14px;border:1px solid #222;border-radius:9px;background:#222;color:white;font:inherit;font-weight:750;cursor:pointer}
+.tool-action:disabled{opacity:.45;cursor:not-allowed}
+.tool-actions{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
+.tool-output{padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:inherit;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:40px}
+.tool-preview{display:block;max-width:100%;max-height:240px;margin:12px auto;border:1px solid var(--line);border-radius:10px;object-fit:contain}
+.tool-hint{color:var(--muted);font-size:11px;line-height:1.5}
+.tool-status{min-height:20px;margin:8px 0;color:var(--muted);font-size:12px}
+body.theme-dark .tool-hub-trigger{background:#e5e7eb;color:#17191c;border-color:#e5e7eb}
+body.theme-dark .tool-action{background:#e5e7eb;color:#17191c;border-color:#e5e7eb}
+@media(max-width:480px){.tool-hub-window{padding:19px 14px}.tool-hub-menu{grid-template-columns:1fr}.tool-hub-window h2{font-size:21px}}
+
 </style></head><body><div class="age-screen" id="age-screen" role="dialog" aria-modal="true" aria-labelledby="age-title">
  <section class="age-card">
   <div class="age-label">PIXEL LIGERO / EDAD</div>
@@ -302,7 +337,7 @@ body.theme-dark .age-submit{background:#f1f2f3;color:#171717}
   <button class="theme-option" id="age-change" type="button" style="margin-top:10px"><span>Cambiar edad<small>Actualizar el catálogo según la edad</small></span><span>›</span></button>
  </section>
 </div><main class="wrap">
-<section class="hero"><div><div class="eyebrow">VIDEOJUEGOS / ANDROID / RENDIMIENTO</div><br><button class="offline-jump" id="offline-jump">Juegos offline ↓</button><h1>Juegos buenos.<br><span>Celulares modestos.</span></h1><p>Un catálogo de videojuegos para celulares de gama baja y media, con títulos que no exigen demasiado almacenamiento ni potencia.</p><a class="pill" href="#juegos">EXPLORAR JUEGOS ↓</a></div><aside><small>LA IDEA ES SIMPLE</small><strong>Menos peso.<br>Más juego.</strong><small>Recomendaciones para gama baja y media.</small></aside></section>
+<section class="hero"><div><div class="eyebrow">VIDEOJUEGOS / ANDROID / RENDIMIENTO</div><br><button class="tool-hub-trigger" id="tool-hub-trigger" type="button">Herramientas ↗</button><br><button class="offline-jump" id="offline-jump">Juegos offline ↓</button><h1>Juegos buenos.<br><span>Celulares modestos.</span></h1><p>Un catálogo de videojuegos para celulares de gama baja y media, con títulos que no exigen demasiado almacenamiento ni potencia.</p><a class="pill" href="#juegos">EXPLORAR JUEGOS ↓</a></div><aside><small>LA IDEA ES SIMPLE</small><strong>Menos peso.<br>Más juego.</strong><small>Recomendaciones para gama baja y media.</small></aside></section>
 <section id="juegos"><div class="head"><div class="eyebrow">CATÁLOGO</div><h2>Juegos para probar</h2><p>Busca por nombre o filtra por el tipo de dispositivo.</p></div><div class="tools" id="tier-tools">
 <input id="search" class="search" type="search" placeholder="Buscar juegos..." aria-label="Buscar juegos">
 <button class="filter active" data-tier-filter="todos">Todos</button>
@@ -557,7 +592,188 @@ body.theme-dark .age-submit{background:#f1f2f3;color:#171717}
   <div class="fax-process"><h3>Proceso de resolución</h3><ol id="fax-steps"><li>Escribe una operación y pulsa =.</li></ol></div>
   <p class="fax-hint">Respeta la prioridad: paréntesis, potencias, multiplicación/división y suma/resta. También puedes escribir desde el teclado.</p>
  </section>
-</div><footer><div class="wrap foot"><span><b>PIXEL LIGERO</b> / Juegos que sí corren.</span><span>Proyecto independiente / Información orientativa</span></div></footer><script>
+</div>
+<div class="tool-hub-backdrop" id="tool-hub-backdrop" role="dialog" aria-modal="true" aria-labelledby="tool-hub-title">
+ <section class="tool-hub-window">
+  <button class="tool-hub-close" id="tool-hub-close" type="button" aria-label="Cerrar">×</button>
+  <div id="tool-hub-menu">
+   <h2 id="tool-hub-title">Herramientas</h2>
+   <p class="tool-hub-sub">Utilidades rápidas que funcionan directamente en tu navegador.</p>
+   <div class="tool-hub-menu">
+    <button class="tool-hub-card" type="button" data-tool-open="image"><span class="tool-hub-icon">🖼️</span><strong>Editor de metadatos de imagen</strong><small>Importa una imagen, consulta sus datos, elimina metadatos o edita los campos compatibles.</small></button>
+    <button class="tool-hub-card" type="button" data-tool-open="cipher"><span class="tool-hub-icon">🔐</span><strong>Cifrador y descifrador</strong><small>Convierte textos con César, Vigenère o Atbash, y revierte el proceso.</small></button>
+   </div>
+  </div>
+  <section class="tool-panel" id="tool-image-panel">
+   <button class="tool-back" type="button" data-tool-back>← Volver a herramientas</button>
+   <h2>Editor de metadatos</h2>
+   <p class="tool-hub-sub">Los metadatos pueden incluir autor, descripción, fecha y datos del dispositivo. Todo se procesa en tu navegador.</p>
+   <div class="tool-field"><label for="image-file">Seleccionar imagen</label><input id="image-file" type="file" accept="image/jpeg,image/png,image/webp"></div>
+   <img id="image-preview" class="tool-preview" alt="Vista previa de la imagen" hidden>
+   <p class="tool-hint" id="image-info">Formatos admitidos: JPG, PNG y WebP.</p>
+   <div id="image-meta-fields" hidden>
+    <div class="tool-field"><label for="meta-description">Descripción</label><input id="meta-description" maxlength="500" placeholder="Descripción de la imagen"></div>
+    <div class="tool-field"><label for="meta-author">Autor</label><input id="meta-author" maxlength="120" placeholder="Nombre del autor"></div>
+    <div class="tool-field"><label for="meta-date">Fecha (AAAA:MM:DD HH:MM:SS)</label><input id="meta-date" maxlength="19" placeholder="2026:12:20 14:00:00"></div>
+    <p class="tool-hint" id="image-meta-hint">En JPG se pueden guardar estos campos EXIF. En PNG y WebP se puede eliminar la metadata, pero no escribir campos EXIF con esta herramienta.</p>
+   </div>
+   <div class="tool-actions">
+    <button class="tool-action" id="image-strip" type="button" disabled>Eliminar metadatos</button>
+    <button class="tool-action" id="image-save-meta" type="button" disabled>Guardar cambios</button>
+   </div>
+   <p class="tool-status" id="image-status" role="status" aria-live="polite"></p>
+   <p class="tool-hint">La imagen original no se modifica. Se genera una copia para descargar. Al eliminar metadatos también se descartan datos de ubicación que pudiera contener.</p>
+  </section>
+  <section class="tool-panel" id="tool-cipher-panel">
+   <button class="tool-back" type="button" data-tool-back>← Volver a herramientas</button>
+   <h2>Cifrador y descifrador</h2>
+   <p class="tool-hub-sub">Elige un método, escribe el texto y selecciona qué operación realizar.</p>
+   <div class="tool-field"><label for="cipher-type">Tipo de cifrado</label><select id="cipher-type"><option value="caesar">César</option><option value="vigenere">Vigenère</option><option value="atbash">Atbash</option></select></div>
+   <div class="tool-field" id="cipher-key-wrap"><label for="cipher-key" id="cipher-key-label">Desplazamiento (número)</label><input id="cipher-key" type="text" inputmode="numeric" value="3" placeholder="Clave"></div>
+   <div class="tool-field"><label for="cipher-input">Texto</label><textarea id="cipher-input" placeholder="Escribe o pega aquí tu texto..."></textarea></div>
+   <div class="tool-actions"><button class="tool-action" id="cipher-encrypt" type="button">Cifrar</button><button class="tool-action" id="cipher-decrypt" type="button">Descifrar</button></div>
+   <div class="tool-field"><label for="cipher-output">Resultado</label><textarea id="cipher-output" readonly placeholder="Aquí aparecerá el resultado..."></textarea></div>
+   <div class="tool-actions"><button class="tool-action" id="cipher-copy" type="button">Copiar resultado</button></div>
+   <p class="tool-status" id="cipher-status" role="status" aria-live="polite"></p>
+   <p class="tool-hint">Estos métodos son clásicos y sirven para aprender o jugar con criptografía. No protegen información sensible frente a alguien que quiera descifrarla.</p>
+  </section>
+ </section>
+</div>
+
+<footer><div class="wrap foot"><span><b>PIXEL LIGERO</b> / Juegos que sí corren.</span><span>Proyecto independiente / Información orientativa</span></div></footer><script>
+
+/* Herramientas integradas */
+(()=>{
+ const backdrop=document.getElementById('tool-hub-backdrop');
+ if(!backdrop)return;
+ const menu=document.getElementById('tool-hub-menu');
+ const panels=[...document.querySelectorAll('.tool-panel')];
+ const open=()=>{backdrop.classList.add('open');showMenu()};
+ const close=()=>backdrop.classList.remove('open');
+ function showMenu(){menu.style.display='block';panels.forEach(p=>p.classList.remove('active'));}
+ function showPanel(name){menu.style.display='none';panels.forEach(p=>p.classList.toggle('active',p.id==='tool-'+name+'-panel'));}
+ document.getElementById('tool-hub-trigger').addEventListener('click',open);
+ document.getElementById('tool-hub-close').addEventListener('click',close);
+ backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ document.querySelectorAll('[data-tool-open]').forEach(b=>b.addEventListener('click',()=>showPanel(b.dataset.toolOpen)));
+ document.querySelectorAll('[data-tool-back]').forEach(b=>b.addEventListener('click',showMenu));
+
+ // Imagen: lectura de EXIF básico y exportación sin metadatos o con campos EXIF nuevos.
+ const fileInput=document.getElementById('image-file'),preview=document.getElementById('image-preview');
+ const info=document.getElementById('image-info'),status=document.getElementById('image-status');
+ const stripBtn=document.getElementById('image-strip'),saveBtn=document.getElementById('image-save-meta');
+ const metaBox=document.getElementById('image-meta-fields');
+ let selectedFile=null,objectUrl='';
+ const tagNames={270:'meta-description',315:'meta-author',306:'meta-date'};
+ function readExif(buffer){
+  const v=new DataView(buffer),u=new Uint8Array(buffer);
+  if(v.byteLength<4||v.getUint16(0)!==0xffd8)return null;
+  let p=2;
+  while(p+4<v.byteLength){
+   if(v.getUint8(p)!==0xff)break;
+   const marker=v.getUint8(p+1),len=v.getUint16(p+2);
+   if(len<2||p+2+len>v.byteLength)break;
+   if(marker===0xe1&&len>=10&&String.fromCharCode(...u.slice(p+4,p+10))==='Exif\\0\\0'){
+    const base=p+10,little=v.getUint16(base)===0x4949;
+    const get16=o=>v.getUint16(base+o,little),get32=o=>v.getUint32(base+o,little);
+    const ifd=base+get32(4),count=get16(ifd),out={};
+    for(let i=0;i<count;i++){
+     const e=ifd+2+i*12,tag=get16(e),type=get16(e+2),n=get32(e+4);
+     if(!tagNames[tag]||type!==2||n<1||n>2000)continue;
+     const off=n<=4?e+8:base+get32(e+8);
+     if(off+n<=v.byteLength){let str='';for(let j=0;j<n-1;j++)str+=String.fromCharCode(v.getUint8(off+j));out[tagNames[tag]]=str;}
+    }
+    return out;
+   }
+   p+=2+len;
+  }
+  return null;
+ }
+ function makeExifSegment(fields){
+  const tags=[{id:270,value:fields.description},{id:315,value:fields.author},{id:306,value:fields.date},{id:305,value:'Pixel Ligero'}].filter(x=>x.value);
+  const header=[69,120,105,102,0,0],tiffStart=8,ifdOffset=8,ifdSize=2+tags.length*12+4;
+  let dataSize=0;const values=tags.map(t=>{const bytes=new TextEncoder().encode(t.value+'\0');const item={...t,bytes,offset:ifdOffset+ifdSize+dataSize};dataSize+=bytes.length;return item});
+  const tiff=new Uint8Array(ifdOffset+ifdSize+dataSize),dv=new DataView(tiff.buffer);
+  tiff.set([0x49,0x49],0);dv.setUint16(2,42,true);dv.setUint32(4,ifdOffset,true);dv.setUint16(ifdOffset,values.length,true);
+  values.forEach((t,i)=>{const e=ifdOffset+2+i*12;dv.setUint16(e,t.id,true);dv.setUint16(e+2,2,true);dv.setUint32(e+4,t.bytes.length,true);dv.setUint32(e+8,t.offset,true);tiff.set(t.bytes,t.offset)});
+  dv.setUint32(ifdOffset+2+values.length*12,0,true);
+  const payload=new Uint8Array(header.length+tiff.length);payload.set(header);payload.set(tiff,header.length);
+  const segment=new Uint8Array(payload.length+4),sv=new DataView(segment.buffer);segment[0]=0xff;segment[1]=0xe1;sv.setUint16(2,payload.length+2,false);segment.set(payload,4);return segment;
+ }
+ function jpegWithoutMetadata(bytes){
+  const parts=[bytes.slice(0,2)];let p=2;
+  while(p+4<bytes.length&&bytes[p]===0xff){
+   const marker=bytes[p+1];if(marker===0xda){parts.push(bytes.slice(p));return join(parts)}
+   const len=(bytes[p+2]<<8)|bytes[p+3];if(len<2||p+2+len>bytes.length){parts.push(bytes.slice(p));return join(parts)}
+   const drop=[0xe1,0xed,0xfe].includes(marker);
+   if(!drop)parts.push(bytes.slice(p,p+2+len));
+   p+=2+len;
+  }
+  parts.push(bytes.slice(p));return join(parts);
+ }
+ function join(parts){const size=parts.reduce((n,p)=>n+p.length,0),out=new Uint8Array(size);let at=0;parts.forEach(p=>{out.set(p,at);at+=p.length});return out}
+ function addExif(bytes,segment){
+  const clean=jpegWithoutMetadata(bytes);const out=new Uint8Array(clean.length+segment.length);out.set(clean.slice(0,2),0);out.set(segment,2);out.set(clean.slice(2),2+segment.length);return out;
+ }
+ function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+ function canvasClean(file,format,quality){
+  return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{try{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);c.toBlob(b=>{URL.revokeObjectURL(url);b?resolve(b):reject(Error('No se pudo procesar la imagen.'))},format,quality)}catch(e){URL.revokeObjectURL(url);reject(e)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('No se pudo abrir la imagen.'))};img.src=url});
+ }
+ fileInput.addEventListener('change',async()=>{
+  selectedFile=fileInput.files&&fileInput.files[0];status.textContent='';stripBtn.disabled=saveBtn.disabled=!selectedFile;metaBox.hidden=!selectedFile;
+  if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl='';
+  if(!selectedFile)return;
+  if(!selectedFile.type.startsWith('image/')){status.textContent='Selecciona un archivo de imagen válido.';selectedFile=null;return}
+  objectUrl=URL.createObjectURL(selectedFile);preview.src=objectUrl;preview.hidden=false;
+  const isJpeg=/jpe?g/i.test(selectedFile.type)||/\\.jpe?g$/i.test(selectedFile.name);
+  document.getElementById('image-meta-hint').textContent=isJpeg?'Los campos editables se guardarán como metadatos EXIF en una copia JPG.':'Este formato permite eliminar metadatos mediante una copia limpia. La edición de campos EXIF solo está disponible para JPG.';
+  saveBtn.disabled=!isJpeg;
+  try{
+   const buf=await selectedFile.arrayBuffer(),exif=readExif(buf);
+   document.getElementById('meta-description').value=exif?.['meta-description']||'';
+   document.getElementById('meta-author').value=exif?.['meta-author']||'';
+   document.getElementById('meta-date').value=exif?.['meta-date']||'';
+   info.textContent=(isJpeg?'Imagen JPG':'Imagen '+selectedFile.type.split('/')[1].toUpperCase())+' · '+selectedFile.width+' · '+Math.round(selectedFile.size/1024)+' KB'+(exif?' · Se encontraron algunos campos EXIF':' · No se encontraron campos EXIF compatibles');
+  }catch(e){info.textContent='Imagen cargada. No se pudieron leer sus metadatos.'}
+ });
+ stripBtn.addEventListener('click',async()=>{
+  if(!selectedFile)return;stripBtn.disabled=true;status.textContent='Procesando copia sin metadatos…';
+  try{const blob=await canvasClean(selectedFile,selectedFile.type==='image/png'?'image/png':'image/jpeg',.94);const ext=blob.type==='image/png'?'png':'jpg';downloadBlob(blob,(selectedFile.name.replace(/\\.[^.]+$/,'')||'imagen')+'-sin-metadatos.'+ext);status.textContent='Copia descargada sin los metadatos originales.'}
+  catch(e){status.textContent='Error: '+e.message}finally{stripBtn.disabled=false}
+ });
+ saveBtn.addEventListener('click',async()=>{
+  if(!selectedFile||!(/jpe?g/i.test(selectedFile.type)||/\\.jpe?g$/i.test(selectedFile.name)))return;
+  saveBtn.disabled=true;status.textContent='Guardando metadatos editados…';
+  try{const bytes=new Uint8Array(await selectedFile.arrayBuffer());const segment=makeExifSegment({description:document.getElementById('meta-description').value.trim(),author:document.getElementById('meta-author').value.trim(),date:document.getElementById('meta-date').value.trim()});const output=addExif(bytes,segment);downloadBlob(new Blob([output],{type:'image/jpeg'}),(selectedFile.name.replace(/\\.[^.]+$/,'')||'imagen')+'-editada.jpg');status.textContent='Copia JPG descargada con los campos EXIF editados.'}
+  catch(e){status.textContent='Error: '+e.message}finally{saveBtn.disabled=false}
+ });
+
+ // Cifrados clásicos: alfabeto español, conserva espacios, signos y mayúsculas.
+ const alphabet='ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+ const type=document.getElementById('cipher-type'),key=document.getElementById('cipher-key'),keyWrap=document.getElementById('cipher-key-wrap');
+ const input=document.getElementById('cipher-input'),output=document.getElementById('cipher-output'),cipherStatus=document.getElementById('cipher-status');
+ type.addEventListener('change',()=>{const atbash=type.value==='atbash';keyWrap.style.display=atbash?'none':'grid';document.getElementById('cipher-key-label').textContent=type.value==='caesar'?'Desplazamiento (número)':'Clave (letras)'});
+ function transform(text,mode,decrypt){
+  let shift=0,k=0;const method=type.value,keyword=key.value.toUpperCase().replace(/[^A-ZÑ]/g,'');
+  if(method==='caesar'){if(!/^-?\\d+$/.test(key.value.trim()))throw Error('El desplazamiento debe ser un número entero.');shift=((Number(key.value)%alphabet.length)+alphabet.length)%alphabet.length;if(decrypt)shift=(alphabet.length-shift)%alphabet.length}
+  if(method==='vigenere'&&!keyword)throw Error('Escribe una clave con letras para Vigenère.');
+  if(method==='vigenere'&&decrypt){} 
+  return [...text].map(ch=>{
+   const upper=ch.toUpperCase(),idx=alphabet.indexOf(upper);if(idx<0)return ch;
+   let next;
+   if(method==='atbash')next=alphabet.length-1-idx;
+   else if(method==='caesar')next=(idx+shift)%alphabet.length;
+   else{const ki=alphabet.indexOf(keyword[k%keyword.length]);const delta=decrypt?-ki:ki;next=(idx+delta+alphabet.length)%alphabet.length;k++}
+   const out=alphabet[next];return ch===upper?out:out.toLowerCase();
+  }).join('');
+ }
+ function run(decrypt){try{output.value=transform(input.value,type.value,decrypt);cipherStatus.textContent=decrypt?'Texto descifrado.':'Texto cifrado.'}catch(e){cipherStatus.textContent=e.message}}
+ document.getElementById('cipher-encrypt').addEventListener('click',()=>run(false));
+ document.getElementById('cipher-decrypt').addEventListener('click',()=>run(true));
+ document.getElementById('cipher-copy').addEventListener('click',async()=>{if(!output.value){cipherStatus.textContent='No hay resultado para copiar.';return}try{await navigator.clipboard.writeText(output.value);cipherStatus.textContent='Resultado copiado.'}catch(e){output.select();cipherStatus.textContent='Selecciona el resultado y cópialo manualmente.'}});
+})();
+
 /* Control de edad: se guarda solo la categoría, nunca la fecha de nacimiento. */
 const ageScreen=document.getElementById('age-screen');
 const ageInput=document.getElementById('age-birth');
