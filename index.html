@@ -734,7 +734,7 @@ body.theme-dark .tool-action{background:#e5e7eb;color:#17191c;border-color:#e5e7
    document.getElementById('meta-description').value=exif?.['meta-description']||'';
    document.getElementById('meta-author').value=exif?.['meta-author']||'';
    document.getElementById('meta-date').value=exif?.['meta-date']||'';
-   info.textContent=(isJpeg?'Imagen JPG':'Imagen '+selectedFile.type.split('/')[1].toUpperCase())+' · '+selectedFile.width+' · '+Math.round(selectedFile.size/1024)+' KB'+(exif?' · Se encontraron algunos campos EXIF':' · No se encontraron campos EXIF compatibles');
+   info.textContent=(isJpeg?'Imagen JPG':'Imagen '+selectedFile.type.split('/')[1].toUpperCase())+' · '+preview.naturalWidth+' × '+preview.naturalHeight+' px · '+Math.round(selectedFile.size/1024)+' KB'+(exif?' · Se encontraron algunos campos EXIF':' · No se encontraron campos EXIF compatibles');
   }catch(e){info.textContent='Imagen cargada. No se pudieron leer sus metadatos.'}
  });
  stripBtn.addEventListener('click',async()=>{
