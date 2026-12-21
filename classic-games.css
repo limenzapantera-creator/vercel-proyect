@@ -56,3 +56,8 @@
 .classic-board.connect .classic-cell.piece-b{background:radial-gradient(circle at 32% 25%,#ffb5b5,#ef4444 55%,#8e1414);box-shadow:inset -3px -4px 6px #0005,0 2px 5px #0005}
 @media(max-width:620px){.classic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.classic-card{min-height:132px;padding:12px}.classic-art{height:56px}.classic-window{border-radius:18px}.classic-board{gap:3px;padding:6px}.classic-cell{border-radius:6px}}
 @media(prefers-reduced-motion:reduce){.classic-card,.classic-cell{transition:none}}
+
+/* Textura fina de tablero, sin sacrificar contraste ni ligereza */
+.classic-board:not(.connect):not(.memory):not(.nim){background-color:var(--panel2);background-image:repeating-linear-gradient(0deg,transparent 0 5px,#00000005 6px 7px),linear-gradient(145deg,var(--panel2),var(--panel))}
+.classic-board:not(.connect):not(.memory):not(.nim) .classic-cell{background-image:linear-gradient(145deg,#ffffff18,transparent 55%),repeating-linear-gradient(135deg,transparent 0 7px,#00000006 8px 9px)}
+.classic-board:not(.connect):not(.memory):not(.nim) .classic-cell.piece-a,.classic-board:not(.connect):not(.memory):not(.nim) .classic-cell.piece-b,.classic-board:not(.connect):not(.memory):not(.nim) .classic-cell.disk-a,.classic-board:not(.connect):not(.memory):not(.nim) .classic-cell.disk-b{background-image:radial-gradient(circle at 30% 25%,#ffffff75,transparent 48%),linear-gradient(145deg,#ffffff10,#00000018)}
