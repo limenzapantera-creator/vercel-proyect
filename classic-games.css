@@ -101,3 +101,22 @@
 .nim-stick{height:42px;width:8px;border-radius:5px;background:linear-gradient(90deg,#68401f,#f0c78b 45%,#9c6737);box-shadow:1px 3px 5px #0005}
 .classic-actions button{border-radius:11px}
 @media(max-width:420px){.classic-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.classic-card{min-height:185px}.classic-art{height:96px}.classic-mode button{min-height:98px}}
+
+
+/* Movimiento y legibilidad: feedback táctil consistente */
+.classic-cell{will-change:transform}
+.classic-cell:focus-visible,.classic-card:focus-visible,.classic-actions button:focus-visible,.classic-mode button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.classic-board.connect .classic-cell.falling{animation:connect-drop .34s cubic-bezier(.2,.78,.25,1.18) both}
+@keyframes connect-drop{0%{transform:translateY(var(--fall-y)) scale(.92);filter:brightness(1.25)}72%{transform:translateY(5px) scale(1.02)}100%{transform:translateY(0) scale(1);filter:brightness(1)}}
+.classic-board.connect .classic-cell{overflow:visible}
+.classic-board.connect .classic-cell.piece-a,.classic-board.connect .classic-cell.piece-b{position:relative}
+.classic-cell.disk-a,.classic-cell.disk-b{border:2px solid transparent;position:relative;box-shadow:inset 0 2px 3px #ffffffb0,inset 0 -5px 8px #0007,0 3px 6px #0008}
+.classic-cell.disk-a{background:radial-gradient(circle at 30% 23%,#fff 0 12%,#f8fafc 30%,#d8dee8 62%,#8a94a3 100%);border-color:#fff;outline:1px solid #586273;outline-offset:-4px}
+.classic-cell.disk-b{background:radial-gradient(circle at 30% 23%,#7b8492 0 3%,#333b49 35%,#111722 72%,#03060b 100%);border-color:#05080d;outline:2px solid #687386;outline-offset:-5px}
+.classic-board .classic-cell.valid{background:radial-gradient(circle,#e8f5ff 0 13%,#3f9bda 15% 23%,transparent 25%),linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid #55a9e8}
+#reversi-score .rev-white{background:linear-gradient(135deg,#fff,#dce2eb);color:#17202d;border-color:#9ca8b8;font-weight:850}
+#reversi-score .rev-black{background:linear-gradient(135deg,#252d3a,#080c13);color:#fff;border-color:#667184;font-weight:850}
+.classic-status:not(:empty){padding:8px 12px;border-radius:10px;background:var(--panel2)}
+.classic-actions button:hover{border-color:var(--accent);transform:translateY(-1px)}
+.classic-card,.classic-actions button,.classic-mode button{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+@media(prefers-reduced-motion:reduce){.classic-board.connect .classic-cell.falling{animation:none}.classic-card,.classic-actions button,.classic-mode button{transition:none}}
