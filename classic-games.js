@@ -3,19 +3,19 @@
 'use strict';
 const $=s=>document.querySelector(s);
 const games=[
-{id:'ttt',name:'Tres en raya',desc:'El clásico de estrategia rápida.',art:'✕ ○',players:'1–2'},
-{id:'connect',name:'Conecta 4',desc:'Alinea cuatro fichas antes que tu rival.',art:'🔴 🟡',players:'1–2'},
-{id:'reversi',name:'Reversi',desc:'Controla el tablero volteando las fichas rivales.',art:'◉ ◯',players:'1–2'},
-{id:'gomoku',name:'Gomoku',desc:'Conecta cinco piezas en una cuadrícula.',art:'⚫ ⚪',players:'1–2'},
-{id:'nim',name:'Nim',desc:'Retira palitos por turnos. Quien toma el último gana.',art:'Ⅰ Ⅱ Ⅲ',players:'1–2'},
-{id:'memory',name:'Memoria',desc:'Encuentra parejas y consigue más puntos.',art:'▧ ▧',players:'1–2'},
-{id:'dots',name:'Puntos y cajas',desc:'Cierra cuadrados para ganar territorio.',art:'┌ ┐',players:'1–2'}
+{id:'ttt',name:'Tres en raya',desc:'El clásico de estrategia rápida.',art:'ttt',players:'1–2'},
+{id:'connect',name:'Conecta 4',desc:'Alinea cuatro fichas antes que tu rival.',art:'connect',players:'1–2'},
+{id:'reversi',name:'Reversi',desc:'Controla el tablero volteando las fichas rivales.',art:'reversi',players:'1–2'},
+{id:'gomoku',name:'Gomoku',desc:'Conecta cinco piezas en una cuadrícula.',art:'gomoku',players:'1–2'},
+{id:'nim',name:'Nim',desc:'Retira palitos por turnos. Quien toma el último gana.',art:'nim',players:'1–2'},
+{id:'memory',name:'Memoria',desc:'Encuentra parejas y consigue más puntos.',art:'memory',players:'1–2'},
+{id:'dots',name:'Puntos y cajas',desc:'Cierra cuadrados para ganar territorio.',art:'dots',players:'1–2'}
 ];
 const host=document.createElement('section');host.id='clasicos';host.innerHTML='<div class="classic-shell"><div class="classic-head"><div><div class="classic-kicker">PIXEL LIGERO ARCADE</div><h2>Clásicos para jugar</h2><p>Juegos de siempre, con tableros cuidados y controles táctiles. Todos incluyen rival virtual o partida local para dos personas.</p></div><span class="classic-count">7 juegos · sin descargas</span></div><div class="classic-grid" id="classic-grid"></div></div>';
 const main=document.querySelector('main');if(!main)return;
 main.appendChild(host);
 const grid=$('#classic-grid');
-games.forEach(g=>{const b=document.createElement('button');b.className='classic-card';b.type='button';b.innerHTML='<span class="classic-art">'+g.art+'</span><strong>'+g.name+'</strong><small>'+g.desc+'</small>';b.addEventListener('click',()=>openGame(g.id));grid.appendChild(b)});
+games.forEach(g=>{const b=document.createElement('button');b.className='classic-card';b.type='button';b.innerHTML='<span class="classic-art art-'+g.id+'"><i class="art-shape"></i></span><strong>'+g.name+'</strong><small>'+g.desc+'</small><span class="classic-card-foot">JUGAR <b>↗</b></span>';b.addEventListener('click',()=>openGame(g.id));grid.appendChild(b)});
 const back=document.createElement('div');back.className='classic-backdrop';back.id='classic-backdrop';back.innerHTML='<section class="classic-window" role="dialog" aria-modal="true" aria-label="Juego clásico"><button class="classic-close" id="classic-close" aria-label="Cerrar">×</button><div id="classic-content"></div></section>';document.body.appendChild(back);
 const content=$('#classic-content');let game='',mode='ai',turn=1,state=null,over=false,aiMemory=[],scores=[0,0];
 const label=()=>mode==='ai'?'contra la IA':'dos jugadores';
