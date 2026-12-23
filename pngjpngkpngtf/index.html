@@ -54,13 +54,16 @@ button.secondary{background:#292933}button.danger{background:#702626}.actions{di
 <script>
 const SUPABASE_URL='https://asxuctijnuatpcyhtdiq.supabase.co';
 const SUPABASE_KEY='sb_publishable_aVHAtIs_vum0Omn-Wd6xDA_1RDsNYmW';
-let panelPassword='';\nlet gamesCache=[];
+let panelPassword='';
+let gamesCache=[];
 const $=id=>document.getElementById(id);
 function message(id,text,error=false){const e=$(id);e.textContent=text;e.classList.remove('hidden','error','ok');if(error)e.classList.add('error');else e.classList.add('ok')}
 async function rpc(name,args){const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},body:JSON.stringify(args)});const data=await r.json().catch(()=>null);if(!r.ok)throw new Error(data?.message||data?.hint||'Error de conexión');return data}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const pass=$('password').value;try{const ok=await rpc('panel_login',{p_password:pass});if(ok!==true)throw new Error('Contraseña incorrecta');panelPassword=pass;$('login').classList.add('hidden');$('admin').classList.remove('hidden');$('logout').classList.remove('hidden');await loadGames()}catch(err){message('loginStatus',err.message,true)}});
 $('logout').onclick=()=>{panelPassword='';$('password').value='';$('admin').classList.add('hidden');$('logout').classList.add('hidden');$('login').classList.remove('hidden')};
-function syncPositionMode(){const last=$('positionMode').value==='last';$('manualOrderWrap').classList.toggle('hidden',last);}\n$('positionMode').addEventListener('change',syncPositionMode);\nfunction resetForm(){$('gameForm').reset();$('gameId').value='';$('order').value='0';$('positionMode').value='manual';syncPositionMode();$('formTitle').textContent='Añadir juego'}
+function syncPositionMode(){const last=$('positionMode').value==='last';$('manualOrderWrap').classList.toggle('hidden',last);}
+$('positionMode').addEventListener('change',syncPositionMode);
+function resetForm(){$('gameForm').reset();$('gameId').value='';$('order').value='0';$('positionMode').value='manual';syncPositionMode();$('formTitle').textContent='Añadir juego'}
 $('newGame').onclick=resetForm;$('cancel').onclick=resetForm;$('reload').onclick=loadGames;
 $('gameForm').addEventListener('submit',async e=>{e.preventDefault();const game={id:$('gameId').value||null,name:$('name').value.trim(),description:$('description').value,size_mb:$('size').value||null,icon_url:$('icon').value||null,play_store_url:$('store').value||null,category:$('category').value,age_rating:$('age').value,is_offline:$('offline').checked,is_published:$('published').checked,sort_order:Number($('order').value||0)};if($('positionMode').value==='last'){const others=gamesCache.filter(g=>g.id!==game.id);const maxOrder=others.reduce((m,g)=>Math.max(m,Number(g.sort_order)||0),0);game.sort_order=maxOrder+1;}try{await rpc('panel_save_game',{p_password:panelPassword,p_game:game});message('status','Juego guardado correctamente.');resetForm();await loadGames()}catch(err){message('status',err.message,true)}});
 function editGame(g){$('gameId').value=g.id;$('name').value=g.name;$('description').value=g.description||'';$('size').value=g.size_mb??'';$('icon').value=g.icon_url||'';$('store').value=g.play_store_url||'';$('category').value=g.category;$('age').value=g.age_rating;$('offline').checked=g.is_offline;$('published').checked=g.is_published;$('order').value=g.sort_order;$('positionMode').value='manual';syncPositionMode();$('formTitle').textContent='Editar juego';window.scrollTo({top:0,behavior:'smooth'})}
