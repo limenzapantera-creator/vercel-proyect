@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101014">
+<title>Pixel Ligero · Panel privado</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0d11;--panel:#17171e;--line:#30303b;--red:#ef3434;--muted:#a4a4b2;--text:#f5f5f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:24px 16px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+h1{font-size:23px;margin:0}h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted)}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#101016;color:var(--text);font:inherit;min-width:0}
+textarea{min-height:90px;resize:vertical}label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--red);color:white;font-weight:700;font:inherit;cursor:pointer}
+button.secondary{background:#292933}button.danger{background:#702626}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.row{display:flex;gap:12px;align-items:center}.game{display:flex;gap:12px;align-items:center;min-width:0}.game img{width:54px;height:54px;border-radius:12px;object-fit:cover;background:#292933}.game strong{display:block;overflow-wrap:anywhere}.game small{color:var(--muted)}
+.hidden{display:none!important}.status{padding:10px 12px;border-radius:10px;background:#252530;color:var(--muted);margin:12px 0}.status.error{background:#482020;color:#ffb6b6}.status.ok{background:#183b28;color:#b7f5cb}
+.checks{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}.checks label{display:flex;align-items:center;gap:8px;margin:0}.checks input{width:auto}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{padding:18px 12px 40px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div><h1>Pixel Ligero</h1><div class="muted">Panel privado · Administración de juegos</div></div><button id="logout" class="secondary hidden">Cerrar sesión</button></header>
+<section id="login" class="card" style="max-width:440px;margin:8vh auto">
+<h2>Acceso privado</h2><p class="muted">Introduce la contraseña del panel.</p>
+<form id="loginForm"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button>Entrar</button></div></form>
+<div id="loginStatus" class="status hidden" role="status"></div>
+</section>
+<main id="admin" class="hidden">
+<div id="status" class="status" role="status">Conectado a la base de datos.</div>
+<section class="card">
+<div class="top"><h2 id="formTitle">Añadir juego</h2><button id="newGame" class="secondary">+ Nuevo</button></div>
+<form id="gameForm">
+<input type="hidden" id="gameId">
+<div class="grid">
+<div><label for="name">Nombre *</label><input id="name" maxlength="100" required></div>
+<div><label for="size">Tamaño (MB)</label><input id="size" type="number" min="0" step="0.01"></div>
+<div><label for="category">Categoría</label><select id="category"><option value="gama_baja">Gama baja</option><option value="gama_media">Gama media</option><option value="todos" selected>Todos</option></select></div>
+<div><label for="age">Clasificación</label><select id="age"><option value="familia">Toda la familia</option><option value="13_plus">13+</option></select></div>
+</div>
+<label for="description">Descripción</label><textarea id="description" maxlength="1200"></textarea>
+<label for="icon">URL del icono (imagen)</label><input id="icon" type="url" placeholder="https://...">
+<label for="store">Enlace de Play Store</label><input id="store" type="url" placeholder="https://play.google.com/store/apps/details?id=...">
+<label for="order">Orden (número menor aparece primero)</label><input id="order" type="number" value="0" step="1">
+<div class="checks"><label><input id="offline" type="checkbox"> Funciona sin conexión</label><label><input id="published" type="checkbox"> Publicado en Pixel Ligero</label></div>
+<div class="actions"><button type="submit">Guardar juego</button><button type="button" id="cancel" class="secondary">Limpiar</button></div>
+</form>
+</section>
+<section class="card"><div class="top"><h2>Catálogo</h2><button id="reload" class="secondary">Actualizar</button></div><div id="games" class="grid"></div></section>
+</main>
+</div>
+<script>
+const SUPABASE_URL='https://asxuctijnuatpcyhtdiq.supabase.co';
+const SUPABASE_KEY='sb_publishable_aVHAtIs_vum0Omn-Wd6xDA_1RDsNYmW';
+let panelPassword='';
+const $=id=>document.getElementById(id);
+function message(id,text,error=false){const e=$(id);e.textContent=text;e.classList.remove('hidden','error','ok');if(error)e.classList.add('error');else e.classList.add('ok')}
+async function rpc(name,args){const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},body:JSON.stringify(args)});const data=await r.json().catch(()=>null);if(!r.ok)throw new Error(data?.message||data?.hint||'Error de conexión');return data}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const pass=$('password').value;try{const ok=await rpc('panel_login',{p_password:pass});if(ok!==true)throw new Error('Contraseña incorrecta');panelPassword=pass;$('login').classList.add('hidden');$('admin').classList.remove('hidden');$('logout').classList.remove('hidden');await loadGames()}catch(err){message('loginStatus',err.message,true)}});
+$('logout').onclick=()=>{panelPassword='';$('password').value='';$('admin').classList.add('hidden');$('logout').classList.add('hidden');$('login').classList.remove('hidden')};
+function resetForm(){$('gameForm').reset();$('gameId').value='';$('order').value='0';$('formTitle').textContent='Añadir juego'}
+$('newGame').onclick=resetForm;$('cancel').onclick=resetForm;$('reload').onclick=loadGames;
+$('gameForm').addEventListener('submit',async e=>{e.preventDefault();const game={id:$('gameId').value||null,name:$('name').value.trim(),description:$('description').value,size_mb:$('size').value||null,icon_url:$('icon').value||null,play_store_url:$('store').value||null,category:$('category').value,age_rating:$('age').value,is_offline:$('offline').checked,is_published:$('published').checked,sort_order:Number($('order').value||0)};try{await rpc('panel_save_game',{p_password:panelPassword,p_game:game});message('status','Juego guardado correctamente.');resetForm();await loadGames()}catch(err){message('status',err.message,true)}});
+function editGame(g){$('gameId').value=g.id;$('name').value=g.name;$('description').value=g.description||'';$('size').value=g.size_mb??'';$('icon').value=g.icon_url||'';$('store').value=g.play_store_url||'';$('category').value=g.category;$('age').value=g.age_rating;$('offline').checked=g.is_offline;$('published').checked=g.is_published;$('order').value=g.sort_order;$('formTitle').textContent='Editar juego';window.scrollTo({top:0,behavior:'smooth'})}
+async function deleteGame(id,name){if(!confirm('¿Eliminar "'+name+'"? Esta acción no se puede deshacer.'))return;try{await rpc('panel_delete_game',{p_password:panelPassword,p_id:id});message('status','Juego eliminado.');await loadGames()}catch(err){message('status',err.message,true)}}
+async function loadGames(){try{const list=await rpc('panel_list_games',{p_password:panelPassword});$('games').innerHTML='';if(!list.length){$('games').textContent='Todavía no hay juegos. Añade el primero arriba.';return}for(const g of list){const card=document.createElement('article');card.className='card';const row=document.createElement('div');row.className='game';if(g.icon_url){const img=document.createElement('img');img.src=g.icon_url;img.alt='';img.onerror=()=>img.remove();row.append(img)}const info=document.createElement('div');const title=document.createElement('strong');title.textContent=g.name;const meta=document.createElement('small');meta.textContent=(g.size_mb??'?')+' MB · '+(g.is_published?'Publicado':'Borrador')+' · '+(g.age_rating==='13_plus'?'13+':'Familia');info.append(title,meta);row.append(info);card.append(row);const actions=document.createElement('div');actions.className='actions';const edit=document.createElement('button');edit.className='secondary';edit.textContent='Editar';edit.onclick=()=>editGame(g);const del=document.createElement('button');del.className='danger';del.textContent='Eliminar';del.onclick=()=>deleteGame(g.id,g.name);actions.append(edit,del);card.append(actions);$('games').append(card)}}catch(err){message('status',err.message,true)}}
+</script>
+</body></html>
