@@ -25,7 +25,7 @@ button.secondary{background:#292933}button.danger{background:#702626}.actions{di
 <header class="top"><div><h1>Pixel Ligero</h1><div class="muted">Panel privado · Administración de juegos</div></div><button id="logout" class="secondary hidden">Cerrar sesión</button></header>
 <section id="login" class="card" style="max-width:440px;margin:8vh auto">
 <h2>Acceso privado</h2><p class="muted">Introduce la contraseña del panel.</p>
-<form id="loginForm"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button>Entrar</button></div></form>
+<form id="loginForm"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginSubmit" type="submit">Entrar</button></div></form>
 <div id="loginStatus" class="status hidden" role="status"></div>
 </section>
 <main id="admin" class="hidden">
@@ -58,8 +58,8 @@ let panelPassword='';
 let gamesCache=[];
 const $=id=>document.getElementById(id);
 function message(id,text,error=false){const e=$(id);e.textContent=text;e.classList.remove('hidden','error','ok');if(error)e.classList.add('error');else e.classList.add('ok')}
-async function rpc(name,args){const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},body:JSON.stringify(args)});const data=await r.json().catch(()=>null);if(!r.ok)throw new Error(data?.message||data?.hint||'Error de conexión');return data}
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const pass=$('password').value;try{const ok=await rpc('panel_login',{p_password:pass});if(ok!==true)throw new Error('Contraseña incorrecta');panelPassword=pass;$('login').classList.add('hidden');$('admin').classList.remove('hidden');$('logout').classList.remove('hidden');await loadGames()}catch(err){message('loginStatus',err.message,true)}});
+async function rpc(name,args){const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},body:JSON.stringify(args)});const raw=await r.text();let data=null;try{data=raw?JSON.parse(raw):null}catch{}if(!r.ok)throw new Error(data?.message||data?.details||data?.hint||('Error HTTP '+r.status));return data}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const pass=$('password').value;const submit=$('loginSubmit');submit.disabled=true;submit.textContent='Comprobando...';$('loginStatus').classList.remove('hidden','error','ok');$('loginStatus').textContent='Verificando acceso...';try{const ok=await rpc('panel_login',{p_password:pass});if(ok!==true)throw new Error('Contraseña incorrecta. El campo se conserva; revisa la contraseña e inténtalo otra vez.');panelPassword=pass;$('login').classList.add('hidden');$('admin').classList.remove('hidden');$('logout').classList.remove('hidden');await loadGames()}catch(err){message('loginStatus',err.message,true);$('password').focus()}finally{submit.disabled=false;submit.textContent='Entrar'}});
 $('logout').onclick=()=>{panelPassword='';$('password').value='';$('admin').classList.add('hidden');$('logout').classList.add('hidden');$('login').classList.remove('hidden')};
 function syncPositionMode(){const last=$('positionMode').value==='last';$('manualOrderWrap').classList.toggle('hidden',last);}
 $('positionMode').addEventListener('change',syncPositionMode);
