@@ -1090,7 +1090,7 @@ body.theme-classic .size b{color:#ff7777}
 /* Carga el catálogo publicado desde Supabase antes de inicializar búsqueda, filtros y edad. */
 try{
  const url='https://asxuctijnuatpcyhtdiq.supabase.co/rest/v1/games?select=id,name,description,genre,size_mb,icon_url,play_store_url,category,age_rating,is_offline,is_published,sort_order&is_published=eq.true&order=sort_order.asc,name.asc';
- const response=await fetch(url,{headers:{apikey:'sb_publishable_aVHAtIs_vum0Omn-Wd6xDA_1RDsNYmW'},signal:AbortSignal.timeout(6000)});
+ const response=await fetch(url,{headers:{apikey:'sb_publishable_aVHAtIs_vum0Omn-Wd6xDA_1RDsNYmW',Authorization:'Bearer sb_publishable_aVHAtIs_vum0Omn-Wd6xDA_1RDsNYmW'},signal:AbortSignal.timeout(6000)});
  if(!response.ok)throw new Error('HTTP '+response.status);
  const rows=await response.json();
  const grid=document.querySelector('#juegos .grid');
