@@ -1530,7 +1530,9 @@ function fallback(img){
  d.textContent=((img.alt||'').replace(/^Icono de\s*/i,'').trim().charAt(0)||'?').toUpperCase();
  img.style.display='none';img.insertAdjacentElement('beforebegin',d);
 }
-$$('.cover img').forEach(img=>{
+/* Captura errores también en imágenes añadidas después por el catálogo de Supabase. */
+document.addEventListener('error',e=>{const img=e.target;if(img instanceof HTMLImageElement&&img.closest('.cover'))fallback(img)},true);
+$('.cover img').forEach(img=>{
  img.addEventListener('error',()=>fallback(img));
  if(img.complete&&img.currentSrc&&img.naturalWidth===0)fallback(img);
 });
