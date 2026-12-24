@@ -386,6 +386,9 @@ body.theme-classic .size b{color:#ff7777}
   <input id="age-birth" type="date" autocomplete="bday" required>
   <p class="age-error" id="age-error" role="alert" aria-live="polite"></p>
   <button class="age-submit" id="age-submit" type="button">Continuar</button>
+  <script>
+  (()=>{const button=document.getElementById('age-submit'),input=document.getElementById('age-birth'),error=document.getElementById('age-error'),screen=document.getElementById('age-screen');if(!button||!input||!error||!screen)return;const now=new Date(),max=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');input.max=max;button.addEventListener('click',()=>{const value=input.value;if(!value){error.textContent='Selecciona tu fecha de nacimiento.';return}const birth=new Date(value+'T00:00:00');if(Number.isNaN(birth.getTime())||value>max){error.textContent='La fecha no es válida.';return}let years=now.getFullYear()-birth.getFullYear();const month=now.getMonth()-birth.getMonth();if(month<0||(month===0&&now.getDate()<birth.getDate()))years--;if(years<0||years>120){error.textContent='Revisa la fecha que introdujiste.';return}const band=years<13?'under13':years<17?'teen':'adult';try{localStorage.setItem('pixel-ligero-age-band',band)}catch(e){}screen.hidden=true;document.body.dataset.ageBand=band;});})();
+  </script>
   <small>Menores de 13 años solo verán juegos para toda la familia. De 13 a 16 años se ocultan los juegos 17+. Desde los 17 años se muestra el catálogo completo.</small>
  </section>
 </div><header><div class="wrap nav"><a class="brand" href="#"><b>PIXEL</b> LIGERO</a><nav class="links"><a href="#juegos">Juegos</a><a href="#herramientas">Herramientas</a><a href="#clasicos">Clásicos</a></nav><button class="settings-trigger" id="settings-open" type="button">Ajustes</button></div></header>
