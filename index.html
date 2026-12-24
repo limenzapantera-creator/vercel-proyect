@@ -1084,6 +1084,40 @@ body.theme-classic .size b{color:#ff7777}
 
 })();
 
+
+;(async()=>{
+'use strict';
+/* Carga el catálogo publicado desde Supabase antes de inicializar búsqueda, filtros y edad. */
+try{
+ const url='https://asxuctijnuatpcyhtdiq.supabase.co/rest/v1/games?select=id,name,description,genre,size_mb,icon_url,play_store_url,category,age_rating,is_offline,is_published,sort_order&is_published=eq.true&order=sort_order.asc,name.asc';
+ const response=await fetch(url,{headers:{apikey:'sb_publishable_aVHAtIs_vum0Omn-Wd6xDA_1RDsNYmW'},signal:AbortSignal.timeout(6000)});
+ if(!response.ok)throw new Error('HTTP '+response.status);
+ const rows=await response.json();
+ const grid=document.querySelector('#juegos .grid');
+ const slug=value=>(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'otros';
+ for(const g of rows){
+  const name=(g.name||'').trim();if(!name)continue;
+  const duplicate=[...grid.querySelectorAll('.game')].find(c=>(c.querySelector('h3')?.textContent||'').trim().toLocaleLowerCase()===name.toLocaleLowerCase());
+  if(duplicate)duplicate.remove();
+  const tier=({gama_baja:'baja',gama_media:'media',todos:'todos'})[g.category]||'todos';
+  const age=({familia:'family',13_plus:'teen',17_plus:'adult'})[g.age_rating]||'family';
+  const genreLabel=(g.genre||'Otros').trim()||'Otros';
+  const genre=slug(genreLabel);
+  const card=document.createElement('article');card.className='game';card.dataset.dbId=g.id;card.dataset.tier=tier;card.dataset.genre=genre;card.dataset.genreLabel=genreLabel;card.dataset.name=name.toLocaleLowerCase();card.dataset.age=age;
+  const cover=document.createElement('div');cover.className='cover';
+  if(g.icon_url){const img=document.createElement('img');img.src=g.icon_url;img.alt='Icono de '+name;img.loading='lazy';img.decoding='async';cover.append(img)}
+  else{const fallback=document.createElement('div');fallback.className='pl-fallback';fallback.textContent=name.charAt(0).toUpperCase();cover.append(fallback)}
+  const body=document.createElement('div');body.className='body';
+  const tag=document.createElement('div');tag.className='tag';tag.textContent=genreLabel;
+  const title=document.createElement('h3');title.textContent=name;
+  const desc=document.createElement('p');desc.textContent=g.description||'Sin descripción disponible.';
+  const size=document.createElement('div');size.className='size';size.append(document.createTextNode('Descarga aprox. '));const bold=document.createElement('b');bold.textContent=g.size_mb==null?'Consultar Play Store':Number(g.size_mb).toLocaleString('es-ES')+' MB';size.append(bold);
+  const stats=document.createElement('div');stats.className='stats';const free=document.createElement('span');free.textContent='Publicado';stats.append(free);
+  if(g.is_offline){const off=document.createElement('span');off.textContent='Offline';stats.append(off)}
+  const link=document.createElement('a');link.className='read';link.href=g.play_store_url||'#';link.target='_blank';link.rel='noopener';link.textContent='Ver en Play Store ↗';
+  body.append(tag,title,desc,size,stats,link);card.append(cover,body);grid.append(card);
+ }
+}catch(error){console.warn('No se pudo cargar el catálogo publicado de Pixel Ligero:',error)}
 /* Control de edad: se guarda solo la categoría, nunca la fecha de nacimiento. */
 const ageScreen=document.getElementById('age-screen');
 const ageInput=document.getElementById('age-birth');
@@ -1135,10 +1169,9 @@ const empty=document.getElementById('empty');
 const labels={aventura:'Aventura',puzles:'Puzles',estrategia:'Estrategia',simulacion:'Simulación',carreras:'Carreras',sandbox:'Sandbox',arcade:'Arcade',minijuegos:'Minijuegos',deportes:'Deportes'};
 let selectedTier='todos',selectedGenre='todos';
 function buildGenres(){
-  const available=[...new Set(cards.filter(c=>selectedTier==='todos'||c.dataset.tier===selectedTier).map(c=>c.dataset.genre))];
-  const order=['aventura','puzles','estrategia','simulacion','carreras','sandbox','arcade','minijuegos','deportes'];
-  const options=order.filter(g=>available.includes(g));
-  genreTools.innerHTML='<span class="filters-label">Categoría:</span><button class="subfilter active" data-genre-filter="todos">Todas</button>'+options.map(g=>'<button class="subfilter" data-genre-filter="'+g+'">'+labels[g]+'</button>').join('')+(ageBand==='adult'&&cards.some(c=>c.dataset.age==='adult'&&(selectedTier==='todos'||c.dataset.tier===selectedTier))?'<button class="subfilter" data-genre-filter="17plus">17+</button>':'');
+  const available=[...new Set(cards.filter(c=>selectedTier==='todos'||c.dataset.tier===selectedTier||c.dataset.tier==='todos').map(c=>c.dataset.genre).filter(Boolean))];
+  const options=available.sort((a,b)=>(labels[a]||cards.find(c=>c.dataset.genre===a)?.dataset.genreLabel||a).localeCompare(labels[b]||cards.find(c=>c.dataset.genre===b)?.dataset.genreLabel||b,'es'));
+  genreTools.innerHTML='<span class="filters-label">Categoría:</span><button class="subfilter active" data-genre-filter="todos">Todas</button>'+options.map(g=>{const label=labels[g]||cards.find(c=>c.dataset.genre===g)?.dataset.genreLabel||g;return '<button class="subfilter" data-genre-filter="'+g+'">'+label.replace(/[&<>"]/g,'')+'</button>'}).join('')+(ageBand==='adult'&&cards.some(c=>c.dataset.age==='adult'&&(selectedTier==='todos'||c.dataset.tier===selectedTier||c.dataset.tier==='todos'))?'<button class="subfilter" data-genre-filter="17plus">17+</button>':'');
   genreTools.querySelectorAll('[data-genre-filter]').forEach(b=>b.addEventListener('click',()=>{
     selectedGenre=b.dataset.genreFilter;
     genreTools.querySelectorAll('[data-genre-filter]').forEach(x=>x.classList.toggle('active',x===b));
@@ -1149,9 +1182,9 @@ function updateCards(){
   const q=searchInput.value.toLowerCase().trim();let count=0;
   cards.forEach(c=>{
     const matchesAge=ageAllows(c);
-    const matchesTier=selectedTier==='todos'||c.dataset.tier===selectedTier;
+    const matchesTier=selectedTier==='todos'||c.dataset.tier===selectedTier||c.dataset.tier==='todos';
     const matchesGenre=selectedGenre==='todos'||(selectedGenre==='17plus'?c.dataset.age==='adult':c.dataset.genre===selectedGenre);
-    const matchesText=(c.dataset.name+' '+c.dataset.genre+' '+c.querySelector('h3').textContent).toLowerCase().includes(q);
+    const matchesText=(c.dataset.name+' '+c.dataset.genre+' '+(c.dataset.genreLabel||'')+' '+c.querySelector('h3').textContent+' '+(c.querySelector('p')?.textContent||'')).toLowerCase().includes(q);
     const show=matchesAge&&matchesTier&&matchesGenre&&matchesText;
     c.style.display=show?'':'none';if(show)count++;
   });
@@ -1317,6 +1350,7 @@ document.querySelectorAll('#juegos .game,#herramientas .game').forEach(card=>{
   }catch(error){status.textContent='No se pudo conectar. Comprueba tu conexión e inténtalo otra vez.';}
   finally{send.disabled=false;send.textContent='Enviar';}
  });
+})();
 })();
 </script><script>
 /* ============ Pixel Ligero · capa de mejoras ============ */
