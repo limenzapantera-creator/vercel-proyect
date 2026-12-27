@@ -1092,21 +1092,26 @@ body.theme-classic .size b{color:#ff7777}
 'use strict';
 /* Carga el catálogo publicado desde Supabase antes de inicializar búsqueda, filtros y edad. */
 try{
- const url='https://asxuctijnuatpcyhtdiq.supabase.co/rest/v1/games?select=id,name,description,genre,size_mb,icon_url,play_store_url,category,age_rating,is_offline,is_published,sort_order&is_published=eq.true&order=sort_order.asc,name.asc';
+ const url='https://asxuctijnuatpcyhtdiq.supabase.co/rest/v1/games?select=id,name,description,genre,size_mb,icon_url,play_store_url,category,age_rating,is_offline,is_published,sort_order,item_type&is_published=eq.true&order=sort_order.asc,name.asc';
  const response=await fetch(url,{headers:{apikey:'sb_publishable_aVHAtIs_vum0Omn-Wd6xDA_1RDsNYmW',Authorization:'Bearer sb_publishable_aVHAtIs_vum0Omn-Wd6xDA_1RDsNYmW'},signal:AbortSignal.timeout(6000)});
  if(!response.ok)throw new Error('HTTP '+response.status);
  const rows=await response.json();
+
  const grid=document.querySelector('#juegos .grid');
- const slug=value=>(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'otros';
+ const toolGrid=document.querySelector('#tool-grid');
+ const slug=value=>(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'otros';
  for(const g of rows){
   const name=(g.name||'').trim();if(!name)continue;
-  const duplicate=[...grid.querySelectorAll('.game')].find(c=>(c.querySelector('h3')?.textContent||'').trim().toLocaleLowerCase()===name.toLocaleLowerCase());
+  const itemType=['app','game','tool'].includes(g.item_type)?g.item_type:'game';
+  const targetGrid=itemType==='tool'?toolGrid:grid;
+  if(!targetGrid)continue;
+  const duplicate=[...targetGrid.querySelectorAll('.game')].find(c=>(c.querySelector('h3')?.textContent||'').trim().toLocaleLowerCase()===name.toLocaleLowerCase());
   if(duplicate)duplicate.remove();
   const tier=({gama_baja:'baja',gama_media:'media',todos:'todos'})[g.category]||'todos';
   const age=({familia:'family',13_plus:'teen',17_plus:'adult'})[g.age_rating]||'family';
   const genreLabel=(g.genre||'Otros').trim()||'Otros';
   const genre=slug(genreLabel);
-  const card=document.createElement('article');card.className='game';card.dataset.dbId=g.id;card.dataset.tier=tier;card.dataset.genre=genre;card.dataset.genreLabel=genreLabel;card.dataset.name=name.toLocaleLowerCase();card.dataset.age=age;
+  const card=document.createElement('article');card.className='game';card.dataset.dbId=g.id;card.dataset.itemType=itemType;card.dataset.tier=tier;card.dataset.genre=genre;card.dataset.genreLabel=genreLabel;card.dataset.name=name.toLocaleLowerCase();card.dataset.age=age;
   const cover=document.createElement('div');cover.className='cover';
   if(g.icon_url){const img=document.createElement('img');img.src=g.icon_url;img.alt='Icono de '+name;img.loading='lazy';img.decoding='async';cover.append(img)}
   else{const fallback=document.createElement('div');fallback.className='pl-fallback';fallback.textContent=name.charAt(0).toUpperCase();cover.append(fallback)}
@@ -1114,11 +1119,11 @@ try{
   const tag=document.createElement('div');tag.className='tag';tag.textContent=genreLabel;
   const title=document.createElement('h3');title.textContent=name;
   const desc=document.createElement('p');desc.textContent=g.description||'Sin descripción disponible.';
-  const size=document.createElement('div');size.className='size';size.append(document.createTextNode('Descarga aprox. '));const bold=document.createElement('b');bold.textContent=g.size_mb==null?'Consultar Play Store':Number(g.size_mb).toLocaleString('es-ES')+' MB';size.append(bold);
-  const stats=document.createElement('div');stats.className='stats';const free=document.createElement('span');free.textContent='Publicado';stats.append(free);
+  const size=document.createElement('div');size.className='size';size.append(document.createTextNode(g.size_mb==null?'Tamaño: ':'Tamaño aprox. '));const bold=document.createElement('b');bold.textContent=g.size_mb==null?'Consultar':Number(g.size_mb).toLocaleString('es-ES')+' MB';size.append(bold);
+  const stats=document.createElement('div');stats.className='stats';const typeChip=document.createElement('span');typeChip.textContent=itemType==='tool'?'Herramienta':itemType==='app'?'Aplicación':'Juego';stats.append(typeChip);
   if(g.is_offline){const off=document.createElement('span');off.textContent='Offline';stats.append(off)}
-  const link=document.createElement('a');link.className='read';link.href=g.play_store_url||'#';link.target='_blank';link.rel='noopener';link.textContent='Ver en Play Store ↗';
-  body.append(tag,title,desc,size,stats,link);card.append(cover,body);grid.append(card);
+  const link=document.createElement('a');link.className='read';link.href=g.play_store_url||'#';link.target='_blank';link.rel='noopener';link.textContent=itemType==='tool'?'Abrir herramienta ↗':itemType==='app'?'Ver aplicación ↗':'Ver en Play Store ↗';
+  body.append(tag,title,desc,size,stats,link);card.append(cover,body);targetGrid.append(card);
  }
 }catch(error){console.warn('No se pudo cargar el catálogo publicado de Pixel Ligero:',error)}
 /* Control de edad: se guarda solo la categoría, nunca la fecha de nacimiento. */
@@ -1208,7 +1213,7 @@ toolSearchInput.addEventListener('input',()=>{
   const q=toolSearchInput.value.toLowerCase().trim();let count=0;
   toolCards.forEach(c=>{
     const text=(c.dataset.name+' '+c.querySelector('h3').textContent+' '+c.querySelector('p').textContent).toLowerCase();
-    const show=text.includes(q);c.style.display=show?'':'none';if(show)count++;
+    const show=ageAllows(c)&&text.includes(q);c.style.display=show?'':'none';if(show)count++;
   });
   toolEmpty.style.display=count?'none':'block';
 });
@@ -1227,7 +1232,7 @@ document.querySelectorAll('#juegos .game,#herramientas .game').forEach(card=>{
   const title=card.querySelector('h3')?.textContent||'Aplicación';
   const description=card.querySelector('.body p')?.textContent||'Sin descripción disponible.';
   const size=card.querySelector('.size')?.textContent?.trim()||'Peso no especificado';
-  const link=card.querySelector('.body a[href*="play.google.com"]')?.href||'#';
+  const link=card.querySelector('.body a.read')?.href||'#';
   document.getElementById('details-icon').src=image?.src||'';
   document.getElementById('details-icon').alt='Icono de '+title;
   document.getElementById('details-title').textContent=title;
