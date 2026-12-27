@@ -1099,7 +1099,7 @@ try{
 
  const grid=document.querySelector('#juegos .grid');
  const toolGrid=document.querySelector('#tool-grid');
- const slug=value=>(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'otros';
+ const slug=value=>(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'otros';
  for(const g of rows){
   const name=(g.name||'').trim();if(!name)continue;
   const itemType=['app','game','tool'].includes(g.item_type)?g.item_type:'game';
