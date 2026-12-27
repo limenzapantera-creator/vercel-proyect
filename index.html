@@ -1141,7 +1141,7 @@ function ageAllows(card){
 }
 function applyAgeBand(band){
   ageBand=band;
-  document.querySelectorAll('#juegos .game').forEach(card=>{
+  document.querySelectorAll('#juegos .game,#herramientas .game').forEach(card=>{
     card.hidden=!ageAllows(card);
   });
   ageScreen.hidden=true;
